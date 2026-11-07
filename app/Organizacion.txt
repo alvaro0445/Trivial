@@ -1,0 +1,237 @@
+# TriviaApp – Guía del proyecto
+
+Paquete base: `es.upm.etsiinf.triviaapp`
+
+Juego de preguntas por categorías con 5 vidas, recarga con temporizador, modo offline y preguntas propias.
+Preguntas de **OpenTDB** (https://opentdb.com) e imágenes de categoría de **Picsum** (https://picsum.photos).
+
+---
+
+## 1. Qué hay que cumplir (rúbrica)
+
+| Requisito | Dónde se cumple |
+|---|---|
+| Tarea en segundo plano con API remota | Retrofit `.enqueue()` a OpenTDB |
+| ListView personalizada con multimedia | `MainActivity` + `CategoryAdapter` (banner por categoría) |
+| Actividad secundaria con info extendida | `GameActivity` (cabecera con banner, nº de preguntas, récord) |
+| Notificaciones | `LifeRecoveryJobService` → `NotificationUtils` |
+| Compartir texto | `ResultActivity` (`ACTION_SEND`, `text/plain`) |
+| Login + "mantener sesión" (opcional) | `LoginActivity` + `SesionManager` |
+| Offline con SQLite (opcional) | `DatabaseHelper` + `QuestionRepository` |
+| JobService (opcional) | `LifeRecoveryJobService` |
+| Edición e inserción (opcional) | `CreateQuestionActivity` |
+
+---
+
+## 2. Estado actual
+
+| Pieza | Estado |
+|---|---|
+| `LoginActivity` | Hecha |
+| `SesionManager` | Hecha (solo login; faltan vidas, token y récords, ver 6.1) |
+| `TriviaResponse` | Hecha |
+| Todo lo demás | Pendiente |
+
+---
+
+## 3. Estructura de directorios
+
+Los nombres de paquete son los del proyecto actual (`ui`, `util`, `modelData`).
+
+```
+app/src/main/
+├── AndroidManifest.xml                 PENDIENTE  INTERNET, POST_NOTIFICATIONS, Activities, JobService (BIND_JOB_SERVICE)
+│
+├── java/es/upm/etsiinf/triviaapp/
+│   ├── modelData/
+│   │   ├── TriviaResponse.java         HECHA
+│   │   ├── Question.java               PENDIENTE  modelo JSON + BD (ver 6.2)
+│   │   ├── Category.java               PENDIENTE  id, nombre, imageUrl, imagePath
+│   │   └── TokenResponse.java          PENDIENTE  session token de OpenTDB
+│   ├── api/
+│   │   ├── TriviaApiService.java       PENDIENTE  @GET preguntas, token, reset
+│   │   ├── ImageDownloadService.java   PENDIENTE  @GET @Streaming @Url -> ResponseBody (Picsum)
+│   │   └── RetrofitClient.java         PENDIENTE  getTriviaApi() y getImageApi()
+│   ├── db/
+│   │   ├── DatabaseHelper.java         PENDIENTE  tablas 'preguntas' y 'categorias'
+│   │   └── QuestionRepository.java     PENDIENTE  CRUD, saveQuestionsBatch, getUnanswered...
+│   ├── adapter/
+│   │   └── CategoryAdapter.java        PENDIENTE  BaseAdapter + ViewHolder
+│   ├── service/
+│   │   └── LifeRecoveryJobService.java PENDIENTE
+│   ├── util/
+│   │   ├── SesionManager.java          HECHA (ampliar)
+│   │   ├── NotificationUtils.java      PENDIENTE
+│   │   ├── ImageStorageUtils.java      PENDIENTE  guardar/leer Bitmap en almacenamiento interno
+│   │   ├── CategoryMapper.java         PENDIENTE  id -> string, id -> imagen Picsum, drawable de reserva
+│   │   └── HtmlUtils.java              PENDIENTE  decodificar &quot; &#039; ...
+│   └── ui/
+│       ├── LoginActivity.java          HECHA
+│       ├── MainActivity.java           PENDIENTE
+│       ├── GameActivity.java           PENDIENTE
+│       ├── CreateQuestionActivity.java PENDIENTE
+│       └── ResultActivity.java         PENDIENTE
+│
+└── res/
+    ├── layout/   activity_login, activity_main, item_category, activity_game,
+    │             activity_create_question, activity_result
+    ├── drawable/ iconos de la app + 3-4 imágenes de reserva (ic_science, ic_sports, ic_culture, ic_general)
+    └── values/   strings.xml (base), colors.xml
+        values-es/strings.xml (español: interfaz y nombres de categoría)
+```
+
+---
+
+## 4. Base de datos (SQLite, 2 tablas)
+
+```sql
+CREATE TABLE preguntas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pregunta TEXT UNIQUE,
+  categoria_id INTEGER,
+  respuesta_correcta TEXT,
+  incorrecta1 TEXT, incorrecta2 TEXT, incorrecta3 TEXT,
+  es_propia INTEGER DEFAULT 0,     -- 1 = creada por el usuario
+  respondida INTEGER DEFAULT 0     -- 1 = ya jugada
+);
+
+CREATE TABLE categorias (
+  id INTEGER PRIMARY KEY,          -- id de OpenTDB (9..32)
+  imagen_url TEXT,
+  imagen_path TEXT                 -- ruta del fichero guardado (null si aún no se descargó)
+);
+```
+
+- El nombre visible de la categoría **no se guarda**: sale de `strings.xml` a través de `CategoryMapper`.
+- Los duplicados se evitan con `insertWithOnConflict(..., CONFLICT_IGNORE)`.
+- Los lotes se guardan dentro de una transacción (`beginTransaction` / `setTransactionSuccessful` / `endTransaction`).
+
+---
+
+## 5. Imágenes con Picsum
+
+Picsum no necesita API key ni devuelve JSON. Una URL con "seed" devuelve **siempre la misma imagen**:
+
+```
+https://picsum.photos/seed/cat9/400/300
+```
+
+También se puede elegir una foto concreta por su id (se ven en https://picsum.photos/images):
+
+```
+https://picsum.photos/id/237/400/300
+```
+
+Consecuencias para la estructura:
+
+- **Desaparece `UnsplashApiService`.** No hay búsqueda, así que no hace falta una API de búsqueda ni clave.
+- **`ImageDownloadService` se mantiene**: `@GET @Streaming Call<ResponseBody> download(@Url String url)`, con base `https://picsum.photos/`. Picsum redirige a otro servidor; OkHttp sigue las redirecciones solo.
+- **`CategoryMapper` construye la URL** de cada categoría (por ejemplo `"https://picsum.photos/seed/cat" + id + "/400/300"`). La columna `imagen_url` se mantiene, y `imagen_path` sigue guardando el fichero local.
+- **No hay `local.properties` con claves.** Esta parte del procedimiento anterior ya no hace falta.
+- **Aviso:** las imágenes **no están relacionadas con el tema** de la categoría; son fotos aleatorias pero fijas. Si queréis que encajen, elegid a mano un id de Picsum por categoría en `CategoryMapper`. Si no, dejadlo así y explicadlo como decisión de diseño.
+
+Flujo para el banner:
+1. `CategoryMapper` da la URL.
+2. `ImageDownloadService` la descarga (`enqueue`).
+3. En un hilo secundario: `BitmapFactory.decodeStream` y guardado con `ImageStorageUtils` como `cat_<id>.jpg`.
+4. Se guarda la ruta en `categorias.imagen_path`.
+5. `CategoryAdapter`: si hay fichero, `setImageBitmap`; si no, drawable de reserva.
+
+Pedid siempre tamaño pequeño (400x300) para no gastar memoria.
+
+---
+
+## 6. Qué falta y cómo hacerlo
+
+### 6.1 Ampliar `SesionManager`
+
+Debe guardar también (SharedPreferences, mismo archivo o uno nuevo):
+
+- **Vidas** (0 a 5): `getLives()`, `loseLife()`, `refillLives()`.
+- **Hora de recarga**: cuando las vidas llegan a 0, guardar `ahora + tiempoEspera`.
+- **Recarga perezosa:** en `getLives()`, si hay 0 vidas y ya pasó la hora guardada, recargar allí mismo. Así la app no depende de que el JobService se ejecute puntual.
+- **Token de OpenTDB**: `getToken()`, `saveToken()`.
+- **Récord por categoría**: clave `record_cat_<id>`, y `updateRecord(id, aciertos)` que devuelve `true` si es nuevo récord.
+
+Tiempo de espera para la demo: 1 a 15 minutos (constante, fácil de cambiar).
+
+### 6.2 `Question` (modelo único para JSON y BD)
+
+`TriviaResponse` ya usa `List<Question>`, así que `Question` debe poder leerlo con Gson y también guardarse en SQLite:
+
+| Campo | Origen |
+|---|---|
+| `pregunta` | `@SerializedName("question")` |
+| `correcta` | `@SerializedName("correct_answer")` |
+| `incorrectAnswers` (`List<String>`) | `@SerializedName("incorrect_answers")` |
+| `id`, `categoriaId`, `esPropia`, `respondida` | solo BD (Gson no los rellena) |
+
+- La API devuelve la categoría como texto; no os sirve. Poned `categoriaId` vosotros, porque ya sabéis qué `category=` pedisteis.
+- Al guardar, `incorrecta1..3` salen de la lista `incorrectAnswers`.
+- Pasad **todos** los textos por `HtmlUtils` antes de guardarlos.
+
+### 6.3 Red
+
+- `RetrofitClient`: un Retrofit por servidor (`opentdb.com` y `picsum.photos`).
+- `TriviaApiService`: `api.php?amount=50&category=X&token=T`, `api_token.php?command=request` y `command=reset&token=T`.
+- **Límite de OpenTDB: una petición cada 5 segundos.** Encadenad las categorías: la siguiente se lanza desde el `onResponse` de la anterior con `Handler.postDelayed(..., 5000)`. Si no, llega `response_code 5`.
+- `response_code 4`: categoría sin preguntas nuevas para ese token, hay que hacer `reset`.
+- Los callbacks de `.enqueue()` corren en el **hilo principal**. El trabajo pesado (decodificar Bitmap, guardar ficheros, insertar lotes grandes) va en un hilo secundario, y la UI se refresca con `runOnUiThread`.
+
+### 6.4 Pantallas
+
+- **`MainActivity`**: cabecera con vidas y tiempo hasta recargar, `ListView` con `CategoryAdapter` (banner + nombre + nº de preguntas), `ProgressBar` durante la descarga inicial y botón "Crear mi pregunta". Sin red, la lista sale de SQLite.
+- **`GameActivity`** (la secundaria de la rúbrica): recibe `categoria_id` con `putExtra`. Cabecera con banner, nº de preguntas disponibles y récord. Lee con `getUnanswered`, **baraja las 4 respuestas**, marca cada pregunta como respondida, resta vida al fallar y, con 0 vidas, programa el JobService. Si la pregunta es propia, muestra el botón "Editar".
+- **`CreateQuestionActivity`**: `Spinner` de categoría + 4 campos. Sin `question_id` en el Intent, inserta; con él, carga la pregunta y hace `UPDATE`. Si `insertQuestion` devuelve `-1`, avisar de que ya existe.
+- **`ResultActivity`**: recibe los aciertos por `putExtra`, muestra récord y comparte con `ACTION_SEND` (`text/plain`).
+
+### 6.5 JobService y notificaciones
+
+- `LifeRecoveryJobService` se declara en el Manifest con `android.permission.BIND_JOB_SERVICE`.
+- Se programa con `JobScheduler` usando `setMinimumLatency(tiempoEspera)` (un trabajo único, no periódico: los periódicos tienen un mínimo de 15 minutos).
+- Al ejecutarse: repone vidas, descarga un lote nuevo de preguntas, lanza la notificación y **solo entonces** llama a `jobFinished(params, false)`.
+- `NotificationUtils`: crear el `NotificationChannel` (Android 8+).
+- **Android 13+:** hay que pedir el permiso `POST_NOTIFICATIONS` en tiempo de ejecución, además de declararlo en el Manifest.
+
+### 6.6 Idioma
+
+Las preguntas llegan en inglés y se quedan en inglés. La interfaz y los nombres de categoría se traducen con `values-es/strings.xml`. Es una decisión de diseño por el temario; mencionadlo en la defensa.
+
+---
+
+## 7. Orden de trabajo y reparto sugerido
+
+| Fase | Contenido | Depende de |
+|---|---|---|
+| 1 | `Question`, `Category`, `DatabaseHelper`, `QuestionRepository`, ampliar `SesionManager` | nada |
+| 2 | `MainActivity` con datos de prueba, `item_category`, `CategoryAdapter` | 1 |
+| 3 | `RetrofitClient`, `TriviaApiService`, `HtmlUtils`, descarga y guardado de un lote | 1 |
+| 4 | `ImageDownloadService`, `ImageStorageUtils`, `CategoryMapper` | 2 |
+| 5 | `GameActivity` (vidas, récord, "Editar") | 1, 2 |
+| 6 | `LifeRecoveryJobService`, `NotificationUtils`, permiso | 1, 3 |
+| 7 | `CreateQuestionActivity`, `ResultActivity` | 1 |
+
+Reparto propuesto para 4 personas: **A** BD y sesión (fase 1), **B** red e imágenes (fases 3 y 4), **C** `MainActivity` y `GameActivity` (fases 2 y 5), **D** JobService, notificaciones, crear pregunta y resultado (fases 6 y 7). Las fases 3 y 5 pueden empezar en cuanto la fase 1 esté subida.
+
+---
+
+## 8. Trabajo en equipo con Git
+
+- Una rama por tarea: `feature/login`, `feature/red`, `feature/juego`... Nadie hace commit directo a `main`.
+- `git pull` antes de empezar y Pull Request al terminar.
+- Commits pequeños con mensaje claro.
+- **Dos personas no editan la misma Activity a la vez.**
+- Avisad por el grupo antes de tocar `AndroidManifest.xml`, `strings.xml` o `build.gradle`: son los ficheros que más conflictos dan.
+- Android Studio: `.gitignore` con `*.iml`, `.gradle/`, `/local.properties`, `/.idea/`, `/build/`, `/app/build/`.
+
+---
+
+## 9. Observaciones sobre lo ya hecho
+
+Anotadas para tenerlas en cuenta al integrar; no se ha modificado nada.
+
+- **`LoginActivity`** referencia `R.layout.activty_login`. El fichero de layout tiene que llamarse exactamente así (o se renombra uno de los dos), si no, no compila.
+- En `onCreate`, tras `goToMain()` el código sigue ejecutándose hasta `setContentView`. Funciona porque se llama a `finish()`, pero conviene un `return` justo después.
+- **`SesionManager`** guarda la contraseña en SharedPreferences en texto plano. Para la práctica es aceptable, pero no es una práctica real.
+- Con la lógica actual, el primer usuario que escribe datos queda registrado y los siguientes tendrán que coincidir con él. Es válido para la práctica.
+- **`TriviaResponse`** está en el paquete `modelData`, así que `Question`, `Category` y `TokenResponse` deben ir en ese mismo paquete (o importarse).
