@@ -14,6 +14,7 @@
         android:layout_marginBottom="10dp">
 
         <TextView
+            android:id="@+id/miLives"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Vidas: 5/5"
@@ -28,6 +29,13 @@
             android:textSize="16sp"/>
     </LinearLayout>
 
+    <ProgressBar
+        android:id="@+id/progressBar"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_gravity="center_horizontal"
+         android:visibility="gone" />
+
     <!-- La lista de categorías -->
     <ListView
         android:id="@+id/miListaTrivia"
@@ -41,6 +49,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Crear mi pregunta"
-        android:layout_marginTop="10dp"/>
+        android:layout_marginTop="10dp"
+        android:visibility="gone"/>
 
 </LinearLayout>

@@ -4,6 +4,8 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -13,15 +15,23 @@ import java.util.List;
 import es.upm.etsiinf.triviaapp.adapter.CategoryAdapter;
 import es.upm.etsiinf.triviaapp.R;
 import es.upm.etsiinf.triviaapp.modelData.Category;
+import es.upm.etsiinf.triviaapp.util.SesionManager;
 
 public class MainActivity extends AppCompatActivity {
+
+    private TextView miLives;
+    private SesionManager sessionManager;
+    private ProgressBar progressBar;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        sessionManager = new SesionManager(this);
+        miLives = findViewById(R.id.miLives);
         ListView miLista = findViewById(R.id.miListaTrivia);
         Button btnCrear = findViewById(R.id.btnCrearPregunta);
+        progressBar = findViewById(R.id.progressBar);
 
         // prueba
         List<Category> categorias = new ArrayList<>();
@@ -37,7 +47,18 @@ public class MainActivity extends AppCompatActivity {
 
         // Boton crear
         btnCrear.setOnClickListener(v -> {
+            //sessionManager.loseLife();
+            //updateLives();
             Toast.makeText(this, "se abrira la pantalla para crear", Toast.LENGTH_SHORT).show();
         });
+    }
+
+    protected void onResume(){
+        super.onResume();
+        updateLives();
+    }
+
+    private void updateLives(){
+        miLives.setText("Vidas: " + sessionManager.getLives() + "/" + SesionManager.MAX_LIVES);
     }
 }

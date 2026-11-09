@@ -1,237 +1,249 @@
-# TriviaApp – Guía del proyecto
+# TriviaApp – Memoria de estado del proyecto
 
 Paquete base: `es.upm.etsiinf.triviaapp`
 
-Juego de preguntas por categorías con 5 vidas, recarga con temporizador, modo offline y preguntas propias.
-Preguntas de **OpenTDB** (https://opentdb.com) e imágenes de categoría de **Picsum** (https://picsum.photos).
+Juego de preguntas por categorías con 5 vidas, modo offline (SQLite), preguntas propias, recarga de vidas con JobService y notificación. Preguntas de **OpenTDB**, imágenes de categoría de **Picsum**.
+
+**Leyenda:** `[HECHO]` terminado · `[A MEDIAS]` funciona pero falta una parte · `[PENDIENTE]` sin empezar · `[CAMBIO]` difiere de la estructura inicial
 
 ---
 
-## 1. Qué hay que cumplir (rúbrica)
+## 1. Resumen del estado
 
-| Requisito | Dónde se cumple |
+| Estado | Nº de elementos |
 |---|---|
-| Tarea en segundo plano con API remota | Retrofit `.enqueue()` a OpenTDB |
-| ListView personalizada con multimedia | `MainActivity` + `CategoryAdapter` (banner por categoría) |
-| Actividad secundaria con info extendida | `GameActivity` (cabecera con banner, nº de preguntas, récord) |
-| Notificaciones | `LifeRecoveryJobService` → `NotificationUtils` |
-| Compartir texto | `ResultActivity` (`ACTION_SEND`, `text/plain`) |
-| Login + "mantener sesión" (opcional) | `LoginActivity` + `SesionManager` |
-| Offline con SQLite (opcional) | `DatabaseHelper` + `QuestionRepository` |
-| JobService (opcional) | `LifeRecoveryJobService` |
-| Edición e inserción (opcional) | `CreateQuestionActivity` |
+| Hechos | 9 |
+| A medias | 7 |
+| Sin empezar | 22 |
+
+**Lo que ya funciona:** login con "mantener sesión", vidas guardadas y mostradas, pantalla de categorías con lista personalizada, y descarga de preguntas desde OpenTDB con Retrofit (con barra de progreso y gestión de errores).
+
+**Lo que impide avanzar:** las preguntas se descargan pero **no se guardan en ningún sitio**, así que no se pueden mostrar. El siguiente bloque de trabajo es SQLite y la pantalla de partida.
 
 ---
 
-## 2. Estado actual
-
-| Pieza | Estado |
-|---|---|
-| `LoginActivity` | Hecha |
-| `SesionManager` | Hecha (solo login; faltan vidas, token y récords, ver 6.1) |
-| `TriviaResponse` | Hecha |
-| Todo lo demás | Pendiente |
-
----
-
-## 3. Estructura de directorios
-
-Los nombres de paquete son los del proyecto actual (`ui`, `util`, `modelData`).
+## 2. Estructura de carpetas y estado de cada fichero
 
 ```
-app/src/main/
-├── AndroidManifest.xml                 PENDIENTE  INTERNET, POST_NOTIFICATIONS, Activities, JobService (BIND_JOB_SERVICE)
+app/
+├── manifests/
+│   └── AndroidManifest.xml                     [A MEDIAS]
 │
 ├── java/es/upm/etsiinf/triviaapp/
-│   ├── modelData/
-│   │   ├── TriviaResponse.java         HECHA
-│   │   ├── Question.java               PENDIENTE  modelo JSON + BD (ver 6.2)
-│   │   ├── Category.java               PENDIENTE  id, nombre, imageUrl, imagePath
-│   │   └── TokenResponse.java          PENDIENTE  session token de OpenTDB
+│   │
+│   ├── modelData/                              [CAMBIO] se llama modelData, no model
+│   │   ├── Question.java                       [A MEDIAS]
+│   │   ├── Category.java                       [A MEDIAS]
+│   │   ├── TriviaResponse.java                 [HECHO]
+│   │   └── TokenResponse.java                  [PENDIENTE]
+│   │
 │   ├── api/
-│   │   ├── TriviaApiService.java       PENDIENTE  @GET preguntas, token, reset
-│   │   ├── ImageDownloadService.java   PENDIENTE  @GET @Streaming @Url -> ResponseBody (Picsum)
-│   │   └── RetrofitClient.java         PENDIENTE  getTriviaApi() y getImageApi()
+│   │   ├── TriviaApiService.java               [HECHO] (comprobar que lleva el parámetro difficulty)
+│   │   ├── ImageDownloadService.java           [PENDIENTE]
+│   │   └── RetrofitClient.java                 [A MEDIAS]
+│   │   (UnsplashApiService.java ELIMINADO: se usa Picsum, que no necesita búsqueda)
+│   │
 │   ├── db/
-│   │   ├── DatabaseHelper.java         PENDIENTE  tablas 'preguntas' y 'categorias'
-│   │   └── QuestionRepository.java     PENDIENTE  CRUD, saveQuestionsBatch, getUnanswered...
+│   │   ├── DatabaseHelper.java                 [PENDIENTE] (hay un borrador por adaptar)
+│   │   └── QuestionRepository.java             [PENDIENTE] (hay un borrador por adaptar)
+│   │
 │   ├── adapter/
-│   │   └── CategoryAdapter.java        PENDIENTE  BaseAdapter + ViewHolder
+│   │   └── CategoryAdapter.java                [A MEDIAS]
+│   │
 │   ├── service/
-│   │   └── LifeRecoveryJobService.java PENDIENTE
+│   │   └── LifeRecoveryJobService.java         [PENDIENTE]
+│   │
 │   ├── util/
-│   │   ├── SesionManager.java          HECHA (ampliar)
-│   │   ├── NotificationUtils.java      PENDIENTE
-│   │   ├── ImageStorageUtils.java      PENDIENTE  guardar/leer Bitmap en almacenamiento interno
-│   │   ├── CategoryMapper.java         PENDIENTE  id -> string, id -> imagen Picsum, drawable de reserva
-│   │   └── HtmlUtils.java              PENDIENTE  decodificar &quot; &#039; ...
+│   │   ├── SesionManager.java                  [A MEDIAS]  [CAMBIO] se llama SesionManager
+│   │   ├── QuestionDownloader.java             [A MEDIAS]  [NUEVO] descarga con Retrofit
+│   │   ├── NotificationUtils.java              [PENDIENTE]
+│   │   ├── ImageStorageUtils.java              [PENDIENTE]
+│   │   ├── CategoryMapper.java                 [PENDIENTE]
+│   │   └── HtmlUtils.java                      [PENDIENTE]
+│   │
 │   └── ui/
-│       ├── LoginActivity.java          HECHA
-│       ├── MainActivity.java           PENDIENTE
-│       ├── GameActivity.java           PENDIENTE
-│       ├── CreateQuestionActivity.java PENDIENTE
-│       └── ResultActivity.java         PENDIENTE
+│       ├── LoginActivity.java                  [HECHO]
+│       ├── MainActivity.java                   [A MEDIAS]
+│       ├── GameActivity.java                   [PENDIENTE]
+│       ├── CreateQuestionActivity.java         [PENDIENTE]
+│       └── ResultActivity.java                 [PENDIENTE]
 │
 └── res/
-    ├── layout/   activity_login, activity_main, item_category, activity_game,
-    │             activity_create_question, activity_result
-    ├── drawable/ iconos de la app + 3-4 imágenes de reserva (ic_science, ic_sports, ic_culture, ic_general)
-    └── values/   strings.xml (base), colors.xml
-        values-es/strings.xml (español: interfaz y nombres de categoría)
+    ├── layout/
+    │   ├── activity_login.xml                  [HECHO]
+    │   ├── activity_main.xml                   [HECHO] (cabecera con vidas y ProgressBar)
+    │   ├── item_category.xml                   [A MEDIAS]
+    │   ├── activity_game.xml                   [PENDIENTE]
+    │   ├── activity_create_question.xml        [PENDIENTE]
+    │   └── activity_result.xml                 [PENDIENTE]
+    ├── drawable/                               [PENDIENTE] imágenes de reserva por categoría
+    └── values/
+        ├── strings.xml                         [A MEDIAS]
+        ├── colors.xml                          [HECHO]
+        └── values-es/strings.xml               [PENDIENTE]
 ```
 
 ---
 
-## 4. Base de datos (SQLite, 2 tablas)
+## 3. Detalle de cada elemento
 
-```sql
-CREATE TABLE preguntas (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  pregunta TEXT UNIQUE,
-  categoria_id INTEGER,
-  respuesta_correcta TEXT,
-  incorrecta1 TEXT, incorrecta2 TEXT, incorrecta3 TEXT,
-  es_propia INTEGER DEFAULT 0,     -- 1 = creada por el usuario
-  respondida INTEGER DEFAULT 0     -- 1 = ya jugada
-);
+### 3.1 Hechos
 
-CREATE TABLE categorias (
-  id INTEGER PRIMARY KEY,          -- id de OpenTDB (9..32)
-  imagen_url TEXT,
-  imagen_path TEXT                 -- ruta del fichero guardado (null si aún no se descargó)
-);
-```
-
-- El nombre visible de la categoría **no se guarda**: sale de `strings.xml` a través de `CategoryMapper`.
-- Los duplicados se evitan con `insertWithOnConflict(..., CONFLICT_IGNORE)`.
-- Los lotes se guardan dentro de una transacción (`beginTransaction` / `setTransactionSuccessful` / `endTransaction`).
-
----
-
-## 5. Imágenes con Picsum
-
-Picsum no necesita API key ni devuelve JSON. Una URL con "seed" devuelve **siempre la misma imagen**:
-
-```
-https://picsum.photos/seed/cat9/400/300
-```
-
-También se puede elegir una foto concreta por su id (se ven en https://picsum.photos/images):
-
-```
-https://picsum.photos/id/237/400/300
-```
-
-Consecuencias para la estructura:
-
-- **Desaparece `UnsplashApiService`.** No hay búsqueda, así que no hace falta una API de búsqueda ni clave.
-- **`ImageDownloadService` se mantiene**: `@GET @Streaming Call<ResponseBody> download(@Url String url)`, con base `https://picsum.photos/`. Picsum redirige a otro servidor; OkHttp sigue las redirecciones solo.
-- **`CategoryMapper` construye la URL** de cada categoría (por ejemplo `"https://picsum.photos/seed/cat" + id + "/400/300"`). La columna `imagen_url` se mantiene, y `imagen_path` sigue guardando el fichero local.
-- **No hay `local.properties` con claves.** Esta parte del procedimiento anterior ya no hace falta.
-- **Aviso:** las imágenes **no están relacionadas con el tema** de la categoría; son fotos aleatorias pero fijas. Si queréis que encajen, elegid a mano un id de Picsum por categoría en `CategoryMapper`. Si no, dejadlo así y explicadlo como decisión de diseño.
-
-Flujo para el banner:
-1. `CategoryMapper` da la URL.
-2. `ImageDownloadService` la descarga (`enqueue`).
-3. En un hilo secundario: `BitmapFactory.decodeStream` y guardado con `ImageStorageUtils` como `cat_<id>.jpg`.
-4. Se guarda la ruta en `categorias.imagen_path`.
-5. `CategoryAdapter`: si hay fichero, `setImageBitmap`; si no, drawable de reserva.
-
-Pedid siempre tamaño pequeño (400x300) para no gastar memoria.
-
----
-
-## 6. Qué falta y cómo hacerlo
-
-### 6.1 Ampliar `SesionManager`
-
-Debe guardar también (SharedPreferences, mismo archivo o uno nuevo):
-
-- **Vidas** (0 a 5): `getLives()`, `loseLife()`, `refillLives()`.
-- **Hora de recarga**: cuando las vidas llegan a 0, guardar `ahora + tiempoEspera`.
-- **Recarga perezosa:** en `getLives()`, si hay 0 vidas y ya pasó la hora guardada, recargar allí mismo. Así la app no depende de que el JobService se ejecute puntual.
-- **Token de OpenTDB**: `getToken()`, `saveToken()`.
-- **Récord por categoría**: clave `record_cat_<id>`, y `updateRecord(id, aciertos)` que devuelve `true` si es nuevo récord.
-
-Tiempo de espera para la demo: 1 a 15 minutos (constante, fácil de cambiar).
-
-### 6.2 `Question` (modelo único para JSON y BD)
-
-`TriviaResponse` ya usa `List<Question>`, así que `Question` debe poder leerlo con Gson y también guardarse en SQLite:
-
-| Campo | Origen |
+| Fichero | Qué hace |
 |---|---|
-| `pregunta` | `@SerializedName("question")` |
-| `correcta` | `@SerializedName("correct_answer")` |
-| `incorrectAnswers` (`List<String>`) | `@SerializedName("incorrect_answers")` |
-| `id`, `categoriaId`, `esPropia`, `respondida` | solo BD (Gson no los rellena) |
+| `LoginActivity` + `activity_login.xml` | Formulario con usuario, contraseña y check "Mantener sesión iniciada". Si ya hay sesión, salta a `MainActivity`. |
+| `TriviaResponse` | Mapea el JSON de OpenTDB (`response_code` y `results`). |
+| `TriviaApiService` | `@GET("api.php")` con `@Query` de cantidad, categoría, dificultad y tipo. |
+| `activity_main.xml` | Cabecera con vidas, `ListView`, botón "Crear mi pregunta" y `ProgressBar`. |
+| `colors.xml` | Paleta de la app. |
 
-- La API devuelve la categoría como texto; no os sirve. Poned `categoriaId` vosotros, porque ya sabéis qué `category=` pedisteis.
-- Al guardar, `incorrecta1..3` salen de la lista `incorrectAnswers`.
-- Pasad **todos** los textos por `HtmlUtils` antes de guardarlos.
+### 3.2 A medias
 
-### 6.3 Red
-
-- `RetrofitClient`: un Retrofit por servidor (`opentdb.com` y `picsum.photos`).
-- `TriviaApiService`: `api.php?amount=50&category=X&token=T`, `api_token.php?command=request` y `command=reset&token=T`.
-- **Límite de OpenTDB: una petición cada 5 segundos.** Encadenad las categorías: la siguiente se lanza desde el `onResponse` de la anterior con `Handler.postDelayed(..., 5000)`. Si no, llega `response_code 5`.
-- `response_code 4`: categoría sin preguntas nuevas para ese token, hay que hacer `reset`.
-- Los callbacks de `.enqueue()` corren en el **hilo principal**. El trabajo pesado (decodificar Bitmap, guardar ficheros, insertar lotes grandes) va en un hilo secundario, y la UI se refresca con `runOnUiThread`.
-
-### 6.4 Pantallas
-
-- **`MainActivity`**: cabecera con vidas y tiempo hasta recargar, `ListView` con `CategoryAdapter` (banner + nombre + nº de preguntas), `ProgressBar` durante la descarga inicial y botón "Crear mi pregunta". Sin red, la lista sale de SQLite.
-- **`GameActivity`** (la secundaria de la rúbrica): recibe `categoria_id` con `putExtra`. Cabecera con banner, nº de preguntas disponibles y récord. Lee con `getUnanswered`, **baraja las 4 respuestas**, marca cada pregunta como respondida, resta vida al fallar y, con 0 vidas, programa el JobService. Si la pregunta es propia, muestra el botón "Editar".
-- **`CreateQuestionActivity`**: `Spinner` de categoría + 4 campos. Sin `question_id` en el Intent, inserta; con él, carga la pregunta y hace `UPDATE`. Si `insertQuestion` devuelve `-1`, avisar de que ya existe.
-- **`ResultActivity`**: recibe los aciertos por `putExtra`, muestra récord y comparte con `ACTION_SEND` (`text/plain`).
-
-### 6.5 JobService y notificaciones
-
-- `LifeRecoveryJobService` se declara en el Manifest con `android.permission.BIND_JOB_SERVICE`.
-- Se programa con `JobScheduler` usando `setMinimumLatency(tiempoEspera)` (un trabajo único, no periódico: los periódicos tienen un mínimo de 15 minutos).
-- Al ejecutarse: repone vidas, descarga un lote nuevo de preguntas, lanza la notificación y **solo entonces** llama a `jobFinished(params, false)`.
-- `NotificationUtils`: crear el `NotificationChannel` (Android 8+).
-- **Android 13+:** hay que pedir el permiso `POST_NOTIFICATIONS` en tiempo de ejecución, además de declararlo en el Manifest.
-
-### 6.6 Idioma
-
-Las preguntas llegan en inglés y se quedan en inglés. La interfaz y los nombres de categoría se traducen con `values-es/strings.xml`. Es una decisión de diseño por el temario; mencionadlo en la defensa.
-
----
-
-## 7. Orden de trabajo y reparto sugerido
-
-| Fase | Contenido | Depende de |
+| Fichero | Qué tiene | Qué le falta |
 |---|---|---|
-| 1 | `Question`, `Category`, `DatabaseHelper`, `QuestionRepository`, ampliar `SesionManager` | nada |
-| 2 | `MainActivity` con datos de prueba, `item_category`, `CategoryAdapter` | 1 |
-| 3 | `RetrofitClient`, `TriviaApiService`, `HtmlUtils`, descarga y guardado de un lote | 1 |
-| 4 | `ImageDownloadService`, `ImageStorageUtils`, `CategoryMapper` | 2 |
-| 5 | `GameActivity` (vidas, récord, "Editar") | 1, 2 |
-| 6 | `LifeRecoveryJobService`, `NotificationUtils`, permiso | 1, 3 |
-| 7 | `CreateQuestionActivity`, `ResultActivity` | 1 |
+| `Question` | Campos del JSON con `@SerializedName` (`question`, `correct_answer`, `incorrect_answers`...). | Campos de BD: `id`, `categoriaId`, `esPropia`, `respondida`; setters; paso de la lista de incorrectas a `incorrecta1..3`. |
+| `Category` | `id`, `nombre`, `numeroPreguntas` y `color`, con datos de prueba. | `imageUrl` e `imagePath`; que `numeroPreguntas` salga de SQLite. |
+| `RetrofitClient` | Retrofit de OpenTDB con `static final` (versión de la sesión). | Segundo Retrofit para `https://picsum.photos/` y su servicio de descarga. |
+| `CategoryAdapter` | `BaseAdapter` + `ViewHolder` con nombre, número de preguntas y color de fondo. | `ImageView` con el banner (Bitmap local o imagen de reserva). |
+| `item_category.xml` | `txtNombreCategoria` y `txtNumPreguntas`. | `ImageView` para el banner. |
+| `SesionManager` | Login, "mantener sesión" y vidas (`getLives`, `loseLife`, `refillLives`). | Récord por categoría; hora de recarga de vidas; token de OpenTDB. |
+| `QuestionDownloader` | Descarga con Retrofit, `ProgressBar`, control de errores HTTP y de `response_code`, y bloqueo de peticiones simultáneas. | Guardar las preguntas en SQLite; interfaz `OnDownloadListener` para avisar a la pantalla; encadenar categorías con 5 s de espera; token. |
+| `MainActivity` | Lista de categorías de prueba, vidas, descarga al pulsar una categoría. | Leer categorías y recuentos de SQLite; abrir `GameActivity`; abrir `CreateQuestionActivity`; descarga inicial. |
+| `AndroidManifest.xml` | Permiso `INTERNET` y las Activities actuales. | `POST_NOTIFICATIONS`; `GameActivity`, `ResultActivity`, `CreateQuestionActivity`; el `JobService` con `BIND_JOB_SERVICE`. |
+| `strings.xml` | Textos básicos. | Mover los textos escritos a mano en el código; nombres de categoría. |
 
-Reparto propuesto para 4 personas: **A** BD y sesión (fase 1), **B** red e imágenes (fases 3 y 4), **C** `MainActivity` y `GameActivity` (fases 2 y 5), **D** JobService, notificaciones, crear pregunta y resultado (fases 6 y 7). Las fases 3 y 5 pueden empezar en cuanto la fase 1 esté subida.
+### 3.3 Sin empezar
+
+- **Base de datos:** `DatabaseHelper`, `QuestionRepository`.
+- **Pantallas:** `GameActivity`, `CreateQuestionActivity`, `ResultActivity` y sus tres layouts.
+- **Red:** `ImageDownloadService`, `TokenResponse`.
+- **Utilidades:** `HtmlUtils`, `CategoryMapper`, `ImageStorageUtils`, `NotificationUtils`.
+- **Segundo plano:** `LifeRecoveryJobService`.
+- **Recursos:** `values-es/strings.xml`, imágenes de reserva en `drawable/`.
 
 ---
 
-## 8. Trabajo en equipo con Git
+## 4. Cobertura de la rúbrica
 
-- Una rama por tarea: `feature/login`, `feature/red`, `feature/juego`... Nadie hace commit directo a `main`.
-- `git pull` antes de empezar y Pull Request al terminar.
-- Commits pequeños con mensaje claro.
-- **Dos personas no editan la misma Activity a la vez.**
-- Avisad por el grupo antes de tocar `AndroidManifest.xml`, `strings.xml` o `build.gradle`: son los ficheros que más conflictos dan.
-- Android Studio: `.gitignore` con `*.iml`, `.gradle/`, `/local.properties`, `/.idea/`, `/build/`, `/app/build/`.
+| Requisito | Estado | Depende de |
+|---|---|---|
+| Tarea en segundo plano con API (1) | Cubierto | — |
+| ListView personalizada con multimedia (1) | A medias (lista hecha, faltan imágenes) | Picsum + `ImageStorageUtils` |
+| Actividad secundaria (1) | Sin empezar | `GameActivity` |
+| Notificaciones (1) | Sin empezar | `NotificationUtils` + JobService |
+| Compartir texto (1) | Sin empezar | `ResultActivity` |
+| Login + mantener sesión (1, opcional) | Cubierto | — |
+| Offline con SQLite (2, opcional) | Sin empezar | `DatabaseHelper`, repositorio |
+| JobService (2, opcional) | Sin empezar | Vidas con hora de recarga |
+| Edición e inserción (1, opcional) | Sin empezar | `CreateQuestionActivity` |
 
 ---
 
-## 9. Observaciones sobre lo ya hecho
+## 5. Siguientes pasos, en orden
 
-Anotadas para tenerlas en cuenta al integrar; no se ha modificado nada.
+### Paso 1 – Ampliar `Question`
+- Añadir `id`, `categoriaId`, `esPropia` y `respondida`, con getters y setters.
+- Añadir métodos para obtener `incorrecta1`, `incorrecta2` e `incorrecta3` a partir de `incorrectAnswers`, o dejar que el repositorio lea la lista por posición.
+- Gson no rellena los campos que no están en el JSON, así que no hay conflicto.
+- **Cuidado:** la API devuelve la categoría como texto; no os sirve. `categoriaId` se asigna en el downloader, porque ya sabéis qué categoría pedisteis.
 
-- **`LoginActivity`** referencia `R.layout.activty_login`. El fichero de layout tiene que llamarse exactamente así (o se renombra uno de los dos), si no, no compila.
-- En `onCreate`, tras `goToMain()` el código sigue ejecutándose hasta `setContentView`. Funciona porque se llama a `finish()`, pero conviene un `return` justo después.
-- **`SesionManager`** guarda la contraseña en SharedPreferences en texto plano. Para la práctica es aceptable, pero no es una práctica real.
-- Con la lógica actual, el primer usuario que escribe datos queda registrado y los siguientes tendrán que coincidir con él. Es válido para la práctica.
-- **`TriviaResponse`** está en el paquete `modelData`, así que `Question`, `Category` y `TokenResponse` deben ir en ese mismo paquete (o importarse).
+### Paso 2 – `HtmlUtils`
+- OpenTDB envía textos con entidades HTML (`&quot;`, `&#039;`, `&amp;`).
+- Crear un método estático que las convierta (con `Html.fromHtml` o con `replace()` de las más comunes) y aplicarlo al enunciado y a todas las respuestas antes de guardarlas.
+
+### Paso 3 – `DatabaseHelper` y `QuestionRepository`
+- Hay un borrador de ambos ficheros. Hay que cambiar el paquete a `es.upm.etsiinf.triviaapp` y usar la `Question` de `modelData`.
+- Tablas: `preguntas` (con `pregunta UNIQUE`, `es_propia`, `respondida`) y `categorias` (`id`, `imagen_url`, `imagen_path`).
+- Métodos: `saveQuestionsBatch` (con transacción y `CONFLICT_IGNORE`), `getUnanswered`, `countByCategory`, `markAnswered`, `resetAnswered`, `insertQuestion`, `updateQuestion`, `getQuestionById`.
+- **Comprobar antes de seguir:** insertar 3 preguntas a mano y leerlas en el Logcat.
+
+### Paso 4 – Reformar `QuestionDownloader`
+- En el `TODO`: asignar `categoriaId` a cada pregunta, limpiar el HTML y llamar a `saveQuestionsBatch` (en un hilo secundario).
+- Crear la interfaz `OnDownloadListener` (`onSuccess()` y `onError(String)`) y recibirla como parámetro, para que `MainActivity` sepa cuándo termina.
+- Quitar el `Toast` de "Recibidas".
+
+### Paso 5 – Adaptar `MainActivity` a SQLite
+- `numeroPreguntas` de cada categoría con `countByCategory`, no con valores fijos.
+- Al pulsar una categoría: si tiene preguntas, abrir `GameActivity` con `putExtra("categoria_id", id)`; si no, descargar y abrir al terminar.
+- Descarga inicial al primer arranque, **encadenando categorías** con `Handler.postDelayed(..., 5000)`, porque OpenTDB admite una petición cada 5 segundos.
+- Botón "Crear mi pregunta" → `CreateQuestionActivity`.
+
+### Paso 6 – `GameActivity` y `activity_game.xml` (la actividad secundaria de la rúbrica)
+- Al abrir: si `getLives() == 0`, avisar y cerrar.
+- Leer con `getUnanswered(categoriaId, 10)`; **barajar las 4 respuestas** (`Collections.shuffle`).
+- Mostrar enunciado y 4 botones. Al pulsar: comprobar si es la correcta, sumar acierto, o `loseLife()` si falla; marcar la pregunta con `markAnswered`.
+- Cabecera con nombre de categoría, nº de preguntas disponibles y récord (información extendida del requisito).
+- Al terminar (sin preguntas o sin vidas): `ResultActivity` con `putExtra("aciertos", n)`.
+- Para la categoría **"Mis preguntas" (id 0)**, el repositorio debe leer todas las `es_propia = 1` en lugar de filtrar por `categoria_id`.
+
+### Paso 7 – `ResultActivity` y `activity_result.xml`
+- Mostrar los aciertos recibidos por Intent y actualizar el récord.
+- Botón "Retar a un amigo": `Intent.ACTION_SEND` con `text/plain`.
+- Botón "Volver al menú".
+
+### Paso 8 – Ampliar `SesionManager`
+- Récord por categoría (`record_cat_<id>`) con `updateRecord` que devuelva `true` si es nuevo.
+- Más adelante: hora de recarga y token.
+
+### Paso 9 – `CreateQuestionActivity` y su layout (edición e inserción)
+- `Spinner` de categoría, 4 `EditText` y botón Guardar.
+- Sin `question_id` en el Intent → `insertQuestion`; con él → carga la pregunta y hace `updateQuestion`.
+- Si el insert devuelve `-1`, avisar de que el enunciado ya existe.
+- En `GameActivity`, botón "Editar" visible solo si la pregunta tiene `esPropia`.
+
+### Paso 10 – Imágenes con Picsum
+- `ImageDownloadService`: `@GET @Streaming Call<ResponseBody> download(@Url String url)`.
+- Segundo Retrofit en `RetrofitClient` con base `https://picsum.photos/` y **sin** converter de Gson.
+- `CategoryMapper`: URL por categoría (`https://picsum.photos/seed/cat<ID>/400/300`) e imagen de reserva.
+- `ImageStorageUtils`: guardar el Bitmap como `cat_<id>.jpg` en almacenamiento interno, en **hilo secundario**.
+- `imagen_path` en la tabla `categorias`.
+- `ImageView` en `item_category.xml` y `setImageBitmap` en `CategoryAdapter`; si no hay fichero, imagen de `res/drawable`.
+
+### Paso 11 – Recarga de vidas, JobService y notificaciones
+- `SesionManager`: guardar la hora de recarga al llegar a 0 vidas; `getLives()` recarga sola si ya pasó.
+- `NotificationUtils`: `NotificationChannel` y notificación "¡Tus vidas se han regenerado!".
+- `LifeRecoveryJobService`: repone vidas, descarga un lote, notifica y **solo entonces** llama a `jobFinished`.
+- Programarlo con `JobScheduler` y `setMinimumLatency(tiempoEspera)` (trabajo único).
+- Manifest: declarar el servicio con `android.permission.BIND_JOB_SERVICE` y el permiso `POST_NOTIFICATIONS`, que en Android 13+ **se pide también en tiempo de ejecución**.
+- Tiempo de espera corto (1 minuto) para probar.
+
+### Paso 12 – Idioma y recursos
+- Mover los textos escritos en el código a `strings.xml`.
+- Crear `values-es/strings.xml` con la interfaz y los nombres de categoría.
+- Las preguntas se quedan en inglés (decisión de diseño por el temario).
+
+### Paso 13 – Pruebas y pulido
+- Modo avión con preguntas ya guardadas.
+- Límite de OpenTDB: `response_code` 5 y HTTP 429.
+- Categoría sin preguntas (`response_code` 1 o 4).
+- Quedarse sin vidas y volver a la pantalla principal.
+- Preguntas agotadas: `resetAnswered` y aviso al usuario.
+- Revisar el nombre del layout de login (`activty_login`) y que todas las Activities estén en el Manifest.
+
+---
+
+## 6. Decisiones pendientes
+
+| Decisión | Opciones |
+|---|---|
+| Dificultad | Dejar `null` (todas) o añadir un selector al usuario. |
+| Cantidad por categoría | 10 para probar; 50 para el banco final. |
+| Token de OpenTDB | Evita repetidas. Opcional; se añade en `TriviaApiService` con `@Query("token")`. |
+| Qué hacer al agotar las preguntas | Resetear `respondida` o avisar y pedir un lote nuevo. |
+| Imágenes de Picsum | Aleatorias con `seed`, o ids elegidos a mano para que encajen con el tema. |
+
+---
+
+## 7. Orden de trabajo y dependencias
+
+```
+1 Question ─┬─> 3 SQLite ─> 4 Downloader ─> 5 MainActivity ─> 6 GameActivity ─> 7 Result
+2 HtmlUtils ┘                                                        │
+                                                                     └─> 9 CreateQuestion
+8 SesionManager (récords) ─> 6 y 7
+10 Imágenes ──────────────> independiente, tras el paso 5
+11 JobService ────────────> tras el paso 6 (necesita vidas en juego)
+12-13 Idioma y pruebas ───> al final
+```
+
+Los pasos 10 y 11 se pueden repartir entre compañeros en cuanto estén hechos los pasos 3 y 6.

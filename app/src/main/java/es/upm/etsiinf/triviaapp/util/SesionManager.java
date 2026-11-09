@@ -12,6 +12,9 @@ public class SesionManager {
     private static final String KEY_IS_LOGGED_IN = "is_loged_in";
     private static final String KEY_PASSWORD = "password";
 
+    public static final int MAX_LIVES = 5;
+    private static final String KEY_LIVES = "lives";
+
     private final SharedPreferences preferences;
     private final SharedPreferences.Editor editor;
 
@@ -53,4 +56,17 @@ public class SesionManager {
         return preferences.getString(KEY_USERNAME,"");
     }
 
+    public int getLives(){
+        return preferences.getInt(KEY_LIVES,MAX_LIVES);
+    }
+
+    public void loseLife(){
+        editor.putInt(KEY_LIVES,Math.max(0,getLives()-1));
+        editor.apply();
+    }
+
+    public void refillLives(){
+        editor.putInt(KEY_LIVES,MAX_LIVES);
+        editor.apply();
+    }
 }
