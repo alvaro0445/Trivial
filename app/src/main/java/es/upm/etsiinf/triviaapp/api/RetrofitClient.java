@@ -8,11 +8,8 @@ public class RetrofitClient {
 
     private static final Retrofit retrofit =
             new Retrofit.Builder()
-
                     .baseUrl(BASE_URL)
-
                     .addConverterFactory(GsonConverterFactory.create())
-
                     .build();
 
     public static final TriviaApiService service =
