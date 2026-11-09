@@ -1,5 +1,6 @@
 package es.upm.etsiinf.triviaapp.ui;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Button;
@@ -44,6 +45,20 @@ public class MainActivity extends AppCompatActivity {
         // conectamos el adaptador
         CategoryAdapter adapter = new CategoryAdapter(this, categorias);
         miLista.setAdapter(adapter);
+
+        // al pulsar alguna categoria
+        miLista.setOnItemClickListener((parent, view, position, id) -> {
+            Category categoriaSeleccionada = categorias.get(position);
+
+            //Intent para gameactivity
+            Intent intent = new Intent(MainActivity.this, GameActivity.class);
+
+            //le damos el nomrbe de la categoria
+            intent.putExtra("nombre_categoria", categoriaSeleccionada.getNombre());
+
+            // y vamos a esa pantalla
+            startActivity(intent);
+        });
 
         // Boton crear
         btnCrear.setOnClickListener(v -> {
