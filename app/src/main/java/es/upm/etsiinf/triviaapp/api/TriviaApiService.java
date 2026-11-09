@@ -8,7 +8,7 @@ import retrofit2.http.Query;
 public interface TriviaApiService {
 
     @GET("api.php")
-    Call<TriviaResponse> getQuestions(
+        Call<TriviaResponse> getQuestions(
             @Query("amount") int amount,
             @Query("category") Integer category,
             @Query("difficulty") String difficulty,

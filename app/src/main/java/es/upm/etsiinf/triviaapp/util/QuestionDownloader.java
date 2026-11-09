@@ -38,25 +38,19 @@ public class QuestionDownloader {
                     if (result.getResponseCode()== 0 && result.getResults() != null){
                         List<Question> preguntas = result.getResults();
                     }else{
-                        // HTTP correcto, pero OpenTDB indica problema (1 = pocas preguntas, 5 = demasiadas peticiones...)
-                        Toast.makeText(context,
-                                "OpenTDB: codigo " + result.getResponseCode(),
-                                Toast.LENGTH_LONG).show();
+                        //HTTP es correcto pero la api indica problemas (1=pocas preguntas, 5=demasiadas peticiones)
+                       Toast.makeText(context, "codigo" + result.getResponseCode(),Toast.LENGTH_SHORT).show();
                     }
                 }else {
-                    // El servidor respondio, pero con error HTTP
-                    Toast.makeText(context,
-                            "Error HTTP: " + response.code(),
-                            Toast.LENGTH_LONG).show();
+                    // Respondio el servidor pero con error HTPP
+                    Toast.makeText(context,"Error HTTP: " + response.code(),Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<TriviaResponse> call, Throwable t) {
                 finish(progressBar);
-                Toast.makeText(context,
-                        "Error de red: " + t.getMessage(),
-                        Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "Errror de red: " + t.getMessage(),Toast.LENGTH_SHORT).show();
             }
         });
 
