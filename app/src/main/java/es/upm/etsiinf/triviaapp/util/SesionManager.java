@@ -14,6 +14,7 @@ public class SesionManager {
 
     public static final int MAX_LIVES = 5;
     private static final String KEY_LIVES = "lives";
+    private static final String KEY_TOKEN = "opentdb_token";
 
     private final SharedPreferences preferences;
     private final SharedPreferences.Editor editor;
@@ -68,5 +69,14 @@ public class SesionManager {
     public void refillLives(){
         editor.putInt(KEY_LIVES,MAX_LIVES);
         editor.apply();
+    }
+
+    public void saveToken(String token){
+        editor.putString(KEY_TOKEN,token);
+        editor.apply();
+    }
+
+    public String getToken(){
+        return preferences.getString(KEY_TOKEN,null);
     }
 }

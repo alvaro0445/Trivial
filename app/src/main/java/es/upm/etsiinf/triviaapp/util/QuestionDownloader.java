@@ -9,6 +9,7 @@ import java.util.List;
 
 import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.modelData.Question;
+import es.upm.etsiinf.triviaapp.modelData.TokenResponse;
 import es.upm.etsiinf.triviaapp.modelData.TriviaResponse;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -18,32 +19,88 @@ public class QuestionDownloader {
     private static final int AMOUNT = 10;
     private static boolean descargando = false;
 
-    public static void download(Context context, int catergoryId, ProgressBar progressBar){
-        if (descargando){
-            Toast.makeText(context,"Ya hay una descarga en curso", Toast.LENGTH_SHORT).show();
+    public interface OnDownloadListener{
+        void onSuccess(List<Question> questions);
+        void onError(String mensajeError);
+    }
+
+
+    public static void download(Context context, int categoryId, ProgressBar progressBar,OnDownloadListener listener) {
+        if (descargando) {
+            Toast.makeText(context, "Ya hay una descarga en curso", Toast.LENGTH_SHORT).show();
             return;
         }
-        descargando= true;
+        descargando = true;
 
-        if (progressBar!=null) progressBar.setVisibility(View.VISIBLE);
-        RetrofitClient.service.getQuestions(AMOUNT,catergoryId,null,"multiple").enqueue(new Callback<TriviaResponse>() {
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+        SesionManager sesionManager = new SesionManager(context);
+        String token = sesionManager.getToken();
+
+        if (token == null) {
+            newTokenAndDownload(context, categoryId, progressBar, sesionManager, listener);
+        } else {
+            executeDownload(context, categoryId, token, progressBar, sesionManager, listener);
+        }
+    }
+
+    private static void newTokenAndDownload(Context context, int categoryId, ProgressBar progressBar,
+     SesionManager sesionManager, OnDownloadListener listener) {
+
+        RetrofitClient.service.requestToken("request").enqueue(new Callback<TokenResponse>() {
+            @Override
+                public void onResponse(Call<TokenResponse> call, Response<TokenResponse> response) {
+                    if (response.isSuccessful() && response.body() != null && response.body().getResponseCode() == 0) {
+                        String nuevoToken = response.body().getToken();
+                        sesionManager.saveToken(nuevoToken);
+                        executeDownload(context, categoryId, nuevoToken, progressBar, sesionManager, listener);
+                    }
+                }
+            @Override
+            public void onFailure(Call<TokenResponse> call, Throwable t) {
+                executeDownload(context, categoryId, null, progressBar, sesionManager, listener);
+            }
+        });
+    }
+
+
+
+
+    private static void executeDownload(Context context, int categoryId, String token, ProgressBar progressBar,
+                                         SesionManager sesionManager, OnDownloadListener listener){
+        RetrofitClient.service.getQuestions(AMOUNT,categoryId,null,"multiple",token).enqueue(new Callback<TriviaResponse>() {
             @Override
             public void onResponse(Call<TriviaResponse> call, Response<TriviaResponse> response) {
-                finish(progressBar);
 
                 if(response.isSuccessful() && response.body() != null) {
                     TriviaResponse result = response.body();
+                    int code = result.getResponseCode();
 
+                    if (code== 0 && result.getResults() != null) {
+                        finish(progressBar);
+                        List<Question> questions = result.getResults();
 
-                    if (result.getResponseCode()== 0 && result.getResults() != null){
-                        List<Question> preguntas = result.getResults();
+                        for (Question q : questions) {
+                            q.setCategoryId(categoryId);
+                            HtmlUtils.cleanQuestion(q);
+                        }
+                        if (listener != null) {
+                            listener.onSuccess(questions);
+                        }
+                    }else if(code == 3 || code == 4){
+                        // Código 3: Token expirado/no encontrado. Código 4: Ya se han dado todas las preguntas de esta categoría.
+                        sesionManager.saveToken(null);
+                        newTokenAndDownload(context, categoryId, progressBar, sesionManager, listener);
                     }else{
                         //HTTP es correcto pero la api indica problemas (1=pocas preguntas, 5=demasiadas peticiones)
-                       Toast.makeText(context, "codigo" + result.getResponseCode(),Toast.LENGTH_SHORT).show();
+                        finish(progressBar);
+                        Toast.makeText(context, "codigo" + result.getResponseCode(),Toast.LENGTH_SHORT).show();
+                        if (listener != null) listener.onError("codigo" + result.getResponseCode());
                     }
                 }else {
                     // Respondio el servidor pero con error HTPP
+                    finish(progressBar);
                     Toast.makeText(context,"Error HTTP: " + response.code(),Toast.LENGTH_SHORT).show();
+                    if (listener != null) listener.onError("Error HTTP: " + response.code());
                 }
             }
 
@@ -51,6 +108,7 @@ public class QuestionDownloader {
             public void onFailure(Call<TriviaResponse> call, Throwable t) {
                 finish(progressBar);
                 Toast.makeText(context, "Errror de red: " + t.getMessage(),Toast.LENGTH_SHORT).show();
+                if (listener != null) listener.onError("Error de red: " + t.getMessage());
             }
         });
 

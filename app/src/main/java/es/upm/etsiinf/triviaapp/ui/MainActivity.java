@@ -16,6 +16,8 @@ import java.util.List;
 import es.upm.etsiinf.triviaapp.adapter.CategoryAdapter;
 import es.upm.etsiinf.triviaapp.R;
 import es.upm.etsiinf.triviaapp.modelData.Category;
+import es.upm.etsiinf.triviaapp.modelData.Question;
+import es.upm.etsiinf.triviaapp.util.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
 
 public class MainActivity extends AppCompatActivity {
@@ -30,40 +32,61 @@ public class MainActivity extends AppCompatActivity {
 
         sessionManager = new SesionManager(this);
         miLives = findViewById(R.id.miLives);
-        ListView miLista = findViewById(R.id.miListaTrivia);
-        Button btnCrear = findViewById(R.id.btnCrearPregunta);
+        ListView miList = findViewById(R.id.miListaTrivia);
+        Button btnCreate = findViewById(R.id.btnCrearPregunta);
         progressBar = findViewById(R.id.progressBar);
 
         // prueba
-        List<Category> categorias = new ArrayList<>();
-        categorias.add(new Category(9, "Ciencia", 50, Color.parseColor("#4285F4"))); // Azul
-        categorias.add(new Category(21, "Deportes", 32, Color.parseColor("#34A853"))); // Verde
-        categorias.add(new Category(11, "Cine", 50, Color.parseColor("#A142F4"))); // Morado
-        categorias.add(new Category(22, "Geografía", 40, Color.parseColor("#FBBC05"))); // Amarillo
-        categorias.add(new Category(0, "Mis preguntas", 3, Color.parseColor("#EA4335"))); // Rojo
+        List<Category> categories = new ArrayList<>();
+        categories.add(new Category(9, "Ciencia", 50, Color.parseColor("#4285F4"))); // Azul
+        categories.add(new Category(21, "Deportes", 32, Color.parseColor("#34A853"))); // Verde
+        categories.add(new Category(11, "Cine", 50, Color.parseColor("#A142F4"))); // Morado
+        categories.add(new Category(22, "Geografía", 40, Color.parseColor("#FBBC05"))); // Amarillo
+        categories.add(new Category(0, "Mis preguntas", 3, Color.parseColor("#EA4335"))); // Rojo
 
         // conectamos el adaptador
-        CategoryAdapter adapter = new CategoryAdapter(this, categorias);
-        miLista.setAdapter(adapter);
+        CategoryAdapter adapter = new CategoryAdapter(this, categories);
+        miList.setAdapter(adapter);
 
         // al pulsar alguna categoria
-        miLista.setOnItemClickListener((parent, view, position, id) -> {
-            Category categoriaSeleccionada = categorias.get(position);
+        miList.setOnItemClickListener((parent, view, position, id) -> {
+            Category category = categories.get(position);
 
-            //Intent para gameactivity
-            Intent intent = new Intent(MainActivity.this, GameActivity.class);
+            if(sessionManager.getLives() <= 0){
+                Toast.makeText(this,"No te quedan vidas", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            //Por ahora preguntas usuario no se hacen
+            if (category.getId() == Question.OWN_CATEGORY) {
+                return;
+            }
 
-            //le damos el nomrbe de la categoria
-            intent.putExtra("nombre_categoria", categoriaSeleccionada.getNombre());
+            QuestionDownloader.download(this, category.getId(), progressBar, new QuestionDownloader.OnDownloadListener() {
 
-            // y vamos a esa pantalla
-            startActivity(intent);
+                @Override
+                public void onSuccess(List<Question> questions) {
+                    GameActivity.questionsDownloaded = questions;
+                    //Intent para gameactivity
+                    Intent intent = new Intent(MainActivity.this, GameActivity.class);
+                    intent.putExtra("categoria_id", category.getId());
+                    //le damos el nomrbe de la categoria
+                    intent.putExtra("nombre_categoria", category.getNombre());
+                    // y vamos a esa pantalla
+
+                    startActivity(intent);
+                }
+
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(MainActivity.this, "No se pudieron cargar las preguntas: " + error, Toast.LENGTH_SHORT).show();
+                }
+            });
+
+
         });
 
         // Boton crear
-        btnCrear.setOnClickListener(v -> {
-            //sessionManager.loseLife();
-            //updateLives();
+        btnCreate.setOnClickListener(v -> {
             Toast.makeText(this, "se abrira la pantalla para crear", Toast.LENGTH_SHORT).show();
         });
     }
