@@ -9,6 +9,7 @@
 
     <!-- Icono de la categoría (por ahora uno por defecto) -->
     <ImageView
+        android:id="@+id/imgCategoria"
         android:layout_width="50dp"
         android:layout_height="50dp"
         android:src="@drawable/ic_launcher_foreground"
