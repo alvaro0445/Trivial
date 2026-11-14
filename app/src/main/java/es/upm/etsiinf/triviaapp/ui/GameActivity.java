@@ -42,9 +42,9 @@ public class GameActivity extends AppCompatActivity {
 
 
         categoryId = getIntent().getIntExtra("categoria_id", 9);
-        String categoryName = getIntent().getStringExtra("nombre_categoria");
+        categoryName = getIntent().getStringExtra("nombre_categoria");
 
-        if (categoryName != null) {
+        if (categoryName == null) {
             categoryName = "Trivia";
         }
 

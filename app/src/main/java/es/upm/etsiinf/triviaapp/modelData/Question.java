@@ -83,7 +83,7 @@ public class Question {
     public void setIncorrectAnswers(List<String> incorrectAnswers) {this.incorrectAnswers = incorrectAnswers;}
 
     public String getIncorrect (int index){
-        if(incorrectAnswers != null && index <=0 && index <incorrectAnswers.size()){
+        if(incorrectAnswers != null && index >=0 && index < incorrectAnswers.size()){
             return incorrectAnswers.get(index);
         }
         return null;

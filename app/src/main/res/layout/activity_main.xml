@@ -50,6 +50,6 @@
         android:layout_height="wrap_content"
         android:text="Crear mi pregunta"
         android:layout_marginTop="10dp"
-        android:visibility="gone"/>
+       />
 
 </LinearLayout>
