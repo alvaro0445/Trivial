@@ -28,6 +28,7 @@ public class LoginActivity extends AppCompatActivity{
 
         if (sessionManager.isLoggedIn()) {
            goToMain();
+           return;
         }
 
         setContentView(R.layout.activty_login);

@@ -17,4 +17,7 @@ public class Category {
     public String getNombre() { return nombre; }
     public int getNumeroPreguntas() { return numeroPreguntas; }
     public int getColor() { return color; }
+    public void setNumeroPreguntas(int n){
+        numeroPreguntas=n;
+    }
 }

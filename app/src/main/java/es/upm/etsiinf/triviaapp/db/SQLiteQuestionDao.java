@@ -1,7 +1,12 @@
 package es.upm.etsiinf.triviaapp.db;
 
 import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.DatabaseUtils;
+import android.database.sqlite.SQLiteDatabase;
 
+import java.net.BindException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,58 +38,228 @@ public class SQLiteQuestionDao implements QuestionDao{
         values.put(TriviaContract.QuestionEntry.COLUMN_INCORRECT1,question.getIncorrect(0));
         values.put(TriviaContract.QuestionEntry.COLUMN_INCORRECT2,question.getIncorrect(1));
         values.put(TriviaContract.QuestionEntry.COLUMN_INCORRECT3,question.getIncorrect(2));
-        values.put(TriviaContract.QuestionEntry.COLUMN_INCORRECT1,question.getIncorrect(0));
+            values.put(TriviaContract.QuestionEntry.COLUMN_ANSWERED,question.isAnswered() ? 1 : 0);
 
+        return values;
+    }
+
+    private Question toQuestion(Cursor cursor, int idIndex, int questionIndex,
+                                int categoryIdIndex, int correctIndex, int inc1Index, int inc2Index,
+                                int inc3Index,int answeredIndex){
+        Question q = new Question();
+
+        q.setId(cursor.getLong(idIndex));
+        q.setQuestion(cursor.getString(questionIndex));
+        q.setCategoryId(cursor.getInt(categoryIdIndex));
+        q.setCorrectAnswer(cursor.getString(correctIndex));
+        List<String> incorrects = new ArrayList<>();
+        incorrects.add(cursor.getString(inc1Index));
+        incorrects.add(cursor.getString(inc2Index));
+        incorrects.add(cursor.getString(inc3Index));
+        q.setIncorrectAnswers(incorrects);
+        q.setAnswered(cursor.getInt(answeredIndex) == 1);
+
+        return q;
     }
 
     @Override
     public int insertAll(List<Question> questions) {
-        return 0;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        int inserted=0;
+        try{
+            for(Question question : questions){
+              long insertedId = db.insertWithOnConflict(
+                        TriviaContract.QuestionEntry.TABLE_NAME,
+                        null,
+                        toContentValues(question),
+                        SQLiteDatabase.CONFLICT_IGNORE
+                );
+                if (insertedId != -1L) {
+                    question.setId(insertedId);
+                    inserted++;
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally{
+            db.endTransaction();
+        }
+        return inserted;
     }
 
     @Override
     public long insert(Question question) {
-        return 0;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        ContentValues values = toContentValues(question);
+        return db.insertWithOnConflict(TriviaContract.QuestionEntry.TABLE_NAME,
+                null,values,SQLiteDatabase.CONFLICT_IGNORE);
     }
 
     @Override
     public Question getById(long id) {
-        return null;
+        SQLiteDatabase db = helper.getReadableDatabase();
+        String selection = TriviaContract.QuestionEntry._ID + " = ?";
+        String[] selectionArgs = {String.valueOf(id)};
+
+        try (Cursor cursor = db.query(
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                PROJECTION,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null,
+                "1"
+        )){
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+
+            int idIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry._ID));
+            int questionIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_QUESTION));
+            int categoryIdIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID));
+            int correctIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_CORRECT));
+            int inc1Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT1));
+            int inc2Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT2));
+            int inc3Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT3));
+            int answeredIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_ANSWERED));
+            return toQuestion( cursor, idIndex,  questionIndex,
+             categoryIdIndex,  correctIndex,  inc1Index,  inc2Index,
+             inc3Index, answeredIndex);
+        }
     }
 
     @Override
     public List<Question> getUnanswered(int categoryId, int limit) {
-        return Collections.emptyList();
+        List<Question> res = new ArrayList<>();
+
+        SQLiteDatabase db = helper.getReadableDatabase();
+        String selection = TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID + " = ? AND " +
+                             TriviaContract.QuestionEntry.COLUMN_ANSWERED + " = 0";
+
+        String[] selectionArgs = {String.valueOf(categoryId)};
+        String orderBy = "RANDOM()";
+
+        try (Cursor cursor = db.query(
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                PROJECTION,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                orderBy,
+                String.valueOf(limit)
+        )){
+
+            int idIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry._ID));
+            int questionIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_QUESTION));
+            int categoryIdIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID));
+            int correctIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_CORRECT));
+            int inc1Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT1));
+            int inc2Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT2));
+            int inc3Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT3));
+            int answeredIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_ANSWERED));
+            while (cursor.moveToNext()){
+                res.add(toQuestion( cursor, idIndex,  questionIndex,
+                        categoryIdIndex,  correctIndex,  inc1Index,  inc2Index,
+                        inc3Index, answeredIndex));
+            }
+        }
+        return res;
     }
 
+    //Sesion 8b, apdo 156
     @Override
     public int countByCategory(int categoryId) {
-        return 0;
+        SQLiteDatabase db = helper.getReadableDatabase();
+        String selection = TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID + " = ?";
+        String[] selectionArgs = {String.valueOf(categoryId)};
+
+        return (int) DatabaseUtils.queryNumEntries(
+                db,
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                selection,
+                selectionArgs
+        );
     }
 
     @Override
     public int countUnanswered(int categoryId) {
-        return 0;
+        SQLiteDatabase db = helper.getReadableDatabase();
+        String selection = TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID + " = ? AND "
+                + TriviaContract.QuestionEntry.COLUMN_ANSWERED + " = 0";
+        String[] selectionArgs = {String.valueOf(categoryId)};
+
+        return (int) DatabaseUtils.queryNumEntries(
+                db,
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                selection,
+                selectionArgs
+        );
     }
 
     @Override
     public boolean update(Question question) {
-        return false;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        String selection = TriviaContract.QuestionEntry._ID + " = ?";
+        String[] selectionArgs = {String.valueOf(question.getId())};
+        int updatedRows = db.update(
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                toContentValues(question),
+                selection,
+                selectionArgs
+        );
+
+        return updatedRows > 0;
     }
 
     @Override
     public boolean markAnswered(long id) {
-        return false;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(TriviaContract.QuestionEntry.COLUMN_ANSWERED,1);
+        String selection = TriviaContract.QuestionEntry._ID + " = ?";
+        String[] selectionArgs = {String.valueOf(id)};
+        int updatedRows = db.update(
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                values,
+                selection,
+                selectionArgs
+        );
+
+        return updatedRows > 0;
     }
 
     @Override
     public int resetAnswered(int categoryId) {
-        return 0;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(TriviaContract.QuestionEntry.COLUMN_ANSWERED,0);
+        String selection = TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID + " = ?";
+        String[] selectionArgs = {String.valueOf(categoryId)};
+        return db.update(
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                values,
+                selection,
+                selectionArgs
+        );
     }
 
     @Override
     public boolean delete(long id) {
-        return false;
+        SQLiteDatabase db = helper.getWritableDatabase();
+
+        String selection = TriviaContract.QuestionEntry._ID + " = ?";
+
+        String[] selectionArgs = {String.valueOf(id)};
+
+        int deletedRows = db.delete(
+                TriviaContract.QuestionEntry.TABLE_NAME,
+                selection,
+                selectionArgs
+        );
+
+        return deletedRows > 0;
     }
 
     @Override

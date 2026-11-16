@@ -9,8 +9,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import es.upm.etsiinf.triviaapp.R;
+import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Question;
 import es.upm.etsiinf.triviaapp.util.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
@@ -22,16 +25,20 @@ public class GameActivity extends AppCompatActivity {
     private Button btn1, btn2, btn3, btn4, btnBack;
 
     private SesionManager sessionManager;
+    private QuestionRepository repository;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private String categoryName;
     private int actualIndex = 0;
     private int rights = 0;
     private int categoryId;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game);
 
         sessionManager = new SesionManager(this);
+        repository = new QuestionRepository(this);
         txtCategory = findViewById(R.id.txtCategoriaJuego);
         txtQuestion = findViewById(R.id.txtPreguntaJuego);
         btn1 = findViewById(R.id.btnRespuesta1);
@@ -108,20 +115,33 @@ public class GameActivity extends AppCompatActivity {
 
     private void newQuestions(){
         enableBtns(false);
-        txtQuestion.setText("Getting more questions...");
+        txtQuestion.setText("Getting 10 more questions...");
 
         QuestionDownloader.download(this, categoryId, null, new QuestionDownloader.OnDownloadListener() {
             @Override
             public void onSuccess(List<Question> questions) {
-                questionsDownloaded = questions;
-                actualIndex = 0;
-                showQuestion();
+                executor.execute(() -> {
+                    repository.addQuestions(questions);
+                    List<Question> nextBatch = repository.getQuestionsAvailable(categoryId, 10);
+
+                   runOnUiThread(() ->{
+                       if (isFinishing() || isDestroyed()) return;
+                       if (nextBatch.isEmpty()) {
+                           Toast.makeText(GameActivity.this, "No llegaron preguntas nuevas. Aciertos: " + rights, Toast.LENGTH_LONG).show();
+                           finish();
+                       } else {
+                           questionsDownloaded = nextBatch;
+                           actualIndex = 0;
+                           showQuestion();
+                       }
+                   });
+                });
+
             }
 
             @Override
             public void onError(String mensajeError) {
-                Toast.makeText(GameActivity.this, "No more available questions. You got: " + rights + "rigth", Toast.LENGTH_LONG).show();
-                finish();
+                Toast.makeText(GameActivity.this, "No conexion to download more. Rights: " + rights, Toast.LENGTH_LONG).show();                finish();
             }
         });
     }
@@ -132,5 +152,11 @@ public class GameActivity extends AppCompatActivity {
         btn3.setEnabled(enabled);
         btn4.setEnabled(enabled);
 
+    }
+    @Override
+    protected void onDestroy() {
+        executor.execute(() -> repository.close());
+        executor.shutdown();
+        super.onDestroy();
     }
 }
