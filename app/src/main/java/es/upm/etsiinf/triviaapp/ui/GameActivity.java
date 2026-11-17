@@ -31,6 +31,8 @@ public class GameActivity extends AppCompatActivity {
     private int actualIndex = 0;
     private int rights = 0;
     private int categoryId;
+    private int totalInDb = 0;
+    private int answeredInDb = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,9 +77,22 @@ public class GameActivity extends AppCompatActivity {
 
         Question actualQuestion = questionsDownloaded.get(actualIndex);
 
-        txtCategory.setText(categoryName + "(" + (actualIndex + 1) + "/" + questionsDownloaded.size() + ") · Vidas: " + sessionManager.getLives());
-        txtQuestion.setText(actualQuestion.getQuestion());
+        executor.execute(() -> {
+            int total = repository.getTotalCountByCategory(categoryId);
+            int unanswered = repository.getUnansweredCountByCategory(categoryId);
+            int answered = Math.max(0, total - unanswered);
 
+            runOnUiThread(() -> {
+                if(isFinishing() || isDestroyed()) return;
+                totalInDb = total;
+                answeredInDb = answered;
+
+                int actual = Math.min(answered+1,totalInDb);
+                txtCategory.setText(categoryName + " (" + actual + "/" + totalInDb + ")  Vidas:" + sessionManager.getLives());
+            });
+        });
+
+        txtQuestion.setText(actualQuestion.getQuestion());
         List<String> options = actualQuestion.getShuffleAnswers();
         String correct = actualQuestion.getCorrectAnswer();
 
@@ -88,14 +103,18 @@ public class GameActivity extends AppCompatActivity {
 
         enableBtns(true);
         // botones de las respuestas
-        btn1.setOnClickListener(v -> comprobarRespuesta(btn1.getText().toString(),correct));
-        btn2.setOnClickListener(v -> comprobarRespuesta(btn2.getText().toString(),correct));
-        btn3.setOnClickListener(v -> comprobarRespuesta(btn3.getText().toString(),correct));
-        btn4.setOnClickListener(v -> comprobarRespuesta(btn4.getText().toString(),correct));
+        btn1.setOnClickListener(v -> comprobarRespuesta(actualQuestion, btn1.getText().toString(), correct));
+        btn2.setOnClickListener(v -> comprobarRespuesta(actualQuestion, btn2.getText().toString(), correct));
+        btn3.setOnClickListener(v -> comprobarRespuesta(actualQuestion, btn3.getText().toString(), correct));
+        btn4.setOnClickListener(v -> comprobarRespuesta(actualQuestion, btn4.getText().toString(), correct));
     }
 
     // comprobamos si es correcta la respuesta
-    private void comprobarRespuesta(String selected, String correct) {
+    private void comprobarRespuesta(Question actualQuestion,String selected, String correct) {
+        long questionId = actualQuestion.getId();
+        if (questionId > 0) {
+            executor.execute(() -> repository.markQuestionAsAnswered(questionId));
+        }
         if (selected.equals(correct)) {
             rights++;
             Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show();
@@ -114,6 +133,12 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void newQuestions(){
+        if (categoryId == Question.OWN_CATEGORY) {
+            Toast.makeText(this, "¡Has completado tus preguntas! Aciertos: " + rights, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
         enableBtns(false);
         txtQuestion.setText("Getting 10 more questions...");
 

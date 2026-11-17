@@ -53,6 +53,9 @@ public class QuestionDownloader {
                         String nuevoToken = response.body().getToken();
                         sesionManager.saveToken(nuevoToken);
                         executeDownload(context, categoryId, nuevoToken, progressBar, sesionManager, listener);
+                    }else{
+                        finish(progressBar);
+                        if (listener != null) listener.onError("Error al obtener token de sesión");
                     }
                 }
             @Override

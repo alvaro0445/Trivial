@@ -55,6 +55,10 @@ public class MainActivity extends AppCompatActivity {
         categories.add(new Category(21, "Deportes", 0, Color.parseColor("#34A853"))); // Verde
         categories.add(new Category(11, "Cine", 0, Color.parseColor("#A142F4"))); // Morado
         categories.add(new Category(22, "Geografía", 0, Color.parseColor("#FBBC05"))); // Amarillo
+        categories.add(new Category(23, "Historia", 0, Color.parseColor("#F4511E")));    // Naranja
+        categories.add(new Category(12, "Música", 0, Color.parseColor("#E91E63")));      // Rosa
+        categories.add(new Category(15, "Videojuegos", 0, Color.parseColor("#00ACC1"))); // Cian
+        categories.add(new Category(27, "Animales", 0, Color.parseColor("#8BC34A")));
         categories.add(new Category(Question.OWN_CATEGORY, "Mis preguntas", 0, Color.parseColor("#EA4335"))); // Rojo
 
         // conectamos el adaptador
@@ -90,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
     private void howManyQuestionsLeft(){
                executor.execute(() -> {
                    for(Category c : categories){
-                        int cnt = repository.getUnansweredCountByCategory(c.getId());
+                       int cnt = repository.getTotalCountByCategory(c.getId());
                         c.setNumeroPreguntas(cnt);
                    }
                    runOnUiThread(() -> {
