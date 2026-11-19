@@ -3,6 +3,8 @@ package es.upm.etsiinf.triviaapp.ui;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ListView;
@@ -33,7 +35,8 @@ public class MainActivity extends AppCompatActivity {
     private QuestionRepository repository;
     private CategoryAdapter adapter;
     private List<Category> categories;
-    private int downsPending = 0;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final long RATE_LIMIT_MS = 5100;
 
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
@@ -144,23 +147,29 @@ public class MainActivity extends AppCompatActivity {
                 new QuestionDownloader.OnDownloadListener() {
                     @Override
                     public void onSuccess(List<Question> questions) {
+                        if (isFinishing() || isDestroyed()) return;
                         executor.execute(() -> {
                             repository.addQuestions(questions);
                             howManyQuestionsLeft();
-                            // Pausa breve para respetar el rate-limit de OpenTDB (1 req / 5s)
-                            try { Thread.sleep(5100); } catch (InterruptedException ignored) {}
-                            runOnUiThread(() -> downloadNextCategory(list, index + 1));
-                        });
+                         });
+                        scheduleNext(list,index);
                     }
 
                     @Override
                     public void onError(String mensajeError) {
                         executor.execute(() -> {
-                            try { Thread.sleep(5100); } catch (InterruptedException ignored) {}
-                            runOnUiThread(() -> downloadNextCategory(list, index + 1));
+                            if (isFinishing() || isDestroyed()) return;
+                            scheduleNext(list, index);
                         });
                     }
                 }
+        );
+    }
+    private void scheduleNext(List<Category> list, int index) {
+        boolean esLaUltima = index + 1 >= list.size();
+        mainHandler.postDelayed(
+                () -> downloadNextCategory(list, index + 1),
+                esLaUltima ? 0 : RATE_LIMIT_MS
         );
     }
 
@@ -196,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     protected void onDestroy() {
-
+        mainHandler.removeCallbacksAndMessages(null);
         executor.execute(() -> {repository.close();});
         executor.shutdown();
         super.onDestroy();

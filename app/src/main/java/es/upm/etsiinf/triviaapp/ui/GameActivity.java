@@ -50,7 +50,7 @@ public class GameActivity extends AppCompatActivity {
         btnBack = findViewById(R.id.btnVolverCategorias);
 
 
-        categoryId = getIntent().getIntExtra("categoria_id", 9);
+        categoryId = getIntent().getIntExtra("categoria_id", -1);
         categoryName = getIntent().getStringExtra("nombre_categoria");
 
         if (categoryName == null) {
@@ -66,6 +66,10 @@ public class GameActivity extends AppCompatActivity {
             finish(); // Cierra GameActivity y regresa directamente a MainActivity
         });
 
+        if (savedInstanceState != null) {
+            actualIndex = savedInstanceState.getInt("actualIndex", 0);
+            rights = savedInstanceState.getInt("rights", 0);
+        }
         showQuestion();
 
     }
@@ -145,6 +149,7 @@ public class GameActivity extends AppCompatActivity {
         QuestionDownloader.download(this, categoryId, null, new QuestionDownloader.OnDownloadListener() {
             @Override
             public void onSuccess(List<Question> questions) {
+                if (isFinishing() || isDestroyed()) return;
                 executor.execute(() -> {
                     repository.addQuestions(questions);
                     List<Question> nextBatch = repository.getQuestionsAvailable(categoryId, 10);
@@ -166,7 +171,9 @@ public class GameActivity extends AppCompatActivity {
 
             @Override
             public void onError(String mensajeError) {
+                if (isFinishing() || isDestroyed()) return;
                 Toast.makeText(GameActivity.this, "No conexion to download more. Rights: " + rights, Toast.LENGTH_LONG).show();                finish();
+                finish();
             }
         });
     }
@@ -183,5 +190,12 @@ public class GameActivity extends AppCompatActivity {
         executor.execute(() -> repository.close());
         executor.shutdown();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("actualIndex", actualIndex);
+        outState.putInt("rights", rights);
     }
 }
