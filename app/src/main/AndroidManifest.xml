@@ -30,6 +30,12 @@
             android:name=".ui.GameActivity"
             android:exported="false"
             />
+        <activity
+            android:name=".ui.CreateQuestionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ResultActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

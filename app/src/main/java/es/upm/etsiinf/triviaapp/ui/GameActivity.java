@@ -1,5 +1,6 @@
 package es.upm.etsiinf.triviaapp.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -126,7 +127,9 @@ public class GameActivity extends AppCompatActivity {
             sessionManager.loseLife();
             Toast.makeText(this, "Incorrect! Was: " + correct, Toast.LENGTH_SHORT).show();
             if(sessionManager.getLives() <= 0){
-                Toast.makeText(this,"You ran out of lives! You got " +rights+ " rigth",Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(GameActivity.this,ResultActivity.class);
+                intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS,rights);
+                startActivity(intent);
                 finish();
                 return;
             }

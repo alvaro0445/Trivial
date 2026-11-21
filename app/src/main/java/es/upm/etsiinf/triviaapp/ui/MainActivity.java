@@ -45,7 +45,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+
         sessionManager = new SesionManager(this);
+        sessionManager.refillLives();
         repository = new QuestionRepository(this);
         miLives = findViewById(R.id.miLives);
          miList = findViewById(R.id.miListaTrivia);
@@ -82,7 +84,8 @@ public class MainActivity extends AppCompatActivity {
 
             });
         btnCreate.setOnClickListener(v -> {
-            Toast.makeText(this, "se abrira la pantalla para crear", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(MainActivity.this,CreateQuestionActivity.class);
+            startActivity(intent);
         });
         }
 
