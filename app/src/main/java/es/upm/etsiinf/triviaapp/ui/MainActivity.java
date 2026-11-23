@@ -47,10 +47,9 @@ public class MainActivity extends AppCompatActivity {
 
 
         sessionManager = new SesionManager(this);
-        sessionManager.refillLives();
         repository = new QuestionRepository(this);
         miLives = findViewById(R.id.miLives);
-         miList = findViewById(R.id.miListaTrivia);
+        miList = findViewById(R.id.miListaTrivia);
         Button btnCreate = findViewById(R.id.btnCrearPregunta);
         progressBar = findViewById(R.id.progressBar);
 

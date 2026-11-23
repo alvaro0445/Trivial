@@ -58,8 +58,6 @@ public class ResultActivity extends AppCompatActivity{
             });
 
             btnMenu.setOnClickListener(v -> {
-                Intent intent  = new Intent(ResultActivity.this,MainActivity.class);
-                startActivity(intent);
                 finish();
             });
 

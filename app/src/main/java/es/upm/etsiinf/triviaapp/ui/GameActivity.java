@@ -175,7 +175,7 @@ public class GameActivity extends AppCompatActivity {
             @Override
             public void onError(String mensajeError) {
                 if (isFinishing() || isDestroyed()) return;
-                Toast.makeText(GameActivity.this, "No conexion to download more. Rights: " + rights, Toast.LENGTH_LONG).show();                finish();
+                Toast.makeText(GameActivity.this, "No conexion to download more. Rights: " + rights, Toast.LENGTH_LONG).show();
                 finish();
             }
         });

@@ -63,12 +63,12 @@ public class CreateQuestionActivity extends AppCompatActivity {
             runOnUiThread(()->{
                 if (!isFinishing() && !isDestroyed()) {
                     if (idInsertado != -1){
-                        Toast.makeText(this,"Pregunta guardada",Toast.LENGTH_SHORT);
+                        Toast.makeText(this,"Pregunta guardada",Toast.LENGTH_SHORT).show();
                         finish();
                     }
                     else{
                         btnGuardar.setEnabled(true);
-                        Toast.makeText(this,"Esta pregunta ya existe",Toast.LENGTH_SHORT);
+                        Toast.makeText(this,"Esta pregunta ya existe",Toast.LENGTH_SHORT).show();
                     }
                 }
 
