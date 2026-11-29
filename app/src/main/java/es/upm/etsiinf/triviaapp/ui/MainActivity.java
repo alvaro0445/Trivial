@@ -12,6 +12,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,11 @@ import es.upm.etsiinf.triviaapp.modelData.Category;
 import es.upm.etsiinf.triviaapp.modelData.Question;
 import es.upm.etsiinf.triviaapp.util.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
+import es.upm.etsiinf.triviaapp.api.RetrofitClient;
+import es.upm.etsiinf.triviaapp.util.ImageStorageUtils;
+
+import okhttp3.ResponseBody;        // para la respuesta de http
+import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
     private static final int QUESTIONS_PER_GAME = 10;
@@ -70,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
         miList.setAdapter(adapter);
 
         loadQuestions();
+        loadImages();
 
         // al pulsar alguna categoria
         miList.setOnItemClickListener((parent, view, position, id) -> {
@@ -211,5 +219,66 @@ public class MainActivity extends AppCompatActivity {
         executor.execute(() -> {repository.close();});
         executor.shutdown();
         super.onDestroy();
+    }
+
+    private void downloadImages(List<Category> list) {
+        for (Category c : list) {
+            try {
+                String url = "seed/cat" + c.getId() + "/400/300";
+
+                Response<ResponseBody> response =
+                        RetrofitClient.imageService.download(url).execute();
+
+                if (response.isSuccessful() && response.body() != null) {
+                    try (ResponseBody body = response.body()) {
+                        Bitmap image = BitmapFactory.decodeStream(body.byteStream());
+
+                        if (image != null) {
+                            String path = ImageStorageUtils.saveImage(this, image, c.getId());
+
+                            if (path != null) {
+                                repository.saveCategoryImage(c.getId(), path);
+                            }
+
+                            runOnUiThread(() -> {
+                                if (!isFinishing() && !isDestroyed()) {
+                                    c.setImage(image);
+                                    adapter.notifyDataSetChanged();
+                                }
+                            });
+                        }
+                    }
+                } else if (response.errorBody() != null) {
+                    response.errorBody().close();
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void loadImages() {
+        List<Category> toDownload = new ArrayList<>();
+
+        executor.execute(() -> {
+            for (Category c : categories) {
+                String path = repository.getCategoryImagePath(c.getId());
+                Bitmap image = ImageStorageUtils.loadImage(this, path);
+
+                if (image == null) {
+                    toDownload.add(c);
+                } else {
+                    runOnUiThread(() -> {
+                        c.setImage(image);
+                        adapter.notifyDataSetChanged();
+                    });
+                }
+            }
+
+            if (!toDownload.isEmpty()) {
+                downloadImages(toDownload);
+            }
+        });
     }
 }

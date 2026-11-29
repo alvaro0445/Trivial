@@ -264,11 +264,42 @@ public class SQLiteQuestionDao implements QuestionDao{
 
     @Override
     public void saveCategoryImage(int categoryId, String path) {
+        SQLiteDatabase db = helper.getWritableDatabase();
 
+        ContentValues values = new ContentValues();
+        values.put(TriviaContract.CategoryEntry._ID, categoryId);
+        values.put(TriviaContract.CategoryEntry.COLUMN_IMAGE_PATH, path);
+
+        db.insertWithOnConflict(
+                TriviaContract.CategoryEntry.TABLE_NAME,
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_REPLACE
+        );
     }
 
     @Override
     public String getCategoryImagePath(int categoryId) {
+        SQLiteDatabase db = helper.getReadableDatabase();
+
+        String selection = TriviaContract.CategoryEntry._ID + " = ?";
+        String[] selectionArgs = {String.valueOf(categoryId)};
+
+        try (Cursor cursor = db.query(
+                TriviaContract.CategoryEntry.TABLE_NAME,
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
+        )) {
+            if (cursor.moveToFirst()) {
+                return cursor.getString(cursor.getColumnIndexOrThrow(
+                        TriviaContract.CategoryEntry.COLUMN_IMAGE_PATH));
+            }
+        }
+
         return "";
     }
 }

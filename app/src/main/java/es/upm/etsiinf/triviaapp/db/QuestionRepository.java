@@ -48,4 +48,12 @@ public class QuestionRepository {
     public void close() {
         helper.close();
     }
+
+    public void saveCategoryImage(int categoryId, String path) {
+        dao.saveCategoryImage(categoryId, path);
+    }
+
+    public String getCategoryImagePath(int categoryId) {
+        return dao.getCategoryImagePath(categoryId);
+    }
 }

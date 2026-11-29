@@ -14,4 +14,16 @@ public class RetrofitClient {
 
     public static final TriviaApiService service =
             retrofit.create(TriviaApiService.class);
+
+
+    // servidor de imágenes
+    private static final String IMAGE_BASE_URL = "https://picsum.photos/";
+
+    private static final Retrofit imageRetrofit =
+            new Retrofit.Builder()
+                    .baseUrl(IMAGE_BASE_URL)
+                    .build();
+
+    public static final ImageDownloadService imageService =
+            imageRetrofit.create(ImageDownloadService.class);
 }

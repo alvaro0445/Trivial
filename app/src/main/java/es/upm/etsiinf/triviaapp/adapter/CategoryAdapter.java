@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.TextView;
+import android.widget.ImageView;
 
 import java.util.List;
 
@@ -31,6 +32,7 @@ public class CategoryAdapter extends BaseAdapter {
     static class ViewHolder {
         TextView txtNombre;
         TextView txtNumPreguntas;
+        ImageView imgCategoria;
     }
 
     public View getView(int position, View convertView, ViewGroup parent) {
@@ -43,6 +45,7 @@ public class CategoryAdapter extends BaseAdapter {
             holder = new ViewHolder();
             holder.txtNombre = convertView.findViewById(R.id.txtNombreCategoria);
             holder.txtNumPreguntas = convertView.findViewById(R.id.txtNumPreguntas);
+            holder.imgCategoria = convertView.findViewById(R.id.imgCategoria);
 
             // guardamos las referencias dentro de la vista
             convertView.setTag(holder);
@@ -56,6 +59,8 @@ public class CategoryAdapter extends BaseAdapter {
         holder.txtNombre.setText(cat.getNombre());
         holder.txtNumPreguntas.setText(cat.getNumeroPreguntas() + " preguntas guardadas");
         convertView.setBackground(new ColorDrawable(cat.getColor()));
+
+        holder.imgCategoria.setImageBitmap(cat.getImage());
 
         return convertView;
     }
