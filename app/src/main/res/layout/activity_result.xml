@@ -1,44 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#EEF2FF"
+    android:fitsSystemWindows="true"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="28dp">
+
+    <!-- Logo redondeado arriba -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="130dp"
+        android:layout_height="130dp"
+        android:layout_marginBottom="24dp"
+        app:cardCornerRadius="28dp"
+        app:cardElevation="4dp">
+
+        <ImageView
+            android:id="@+id/imgLogoResult"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Logo CS2"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logotrivial" />
+    </androidx.cardview.widget.CardView>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="16dp"
         android:text="Fin de la partida"
+        android:textColor="#1E1B4B"
         android:textSize="26sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/tvAcertadas"
-        android:layout_width="wrap_content"
+    <!-- Tarjeta resumen de puntuación -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Preguntas acertadas: 0"
-        android:textSize="18sp"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="28dp"
+        android:background="#FFFFFF"
+        android:elevation="2dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp">
 
-    <TextView
-        android:id="@+id/tvRecord"
-        android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/tvAcertadas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Preguntas acertadas: 0"
+            android:textColor="#1E1B4B"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvRecord"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Récord actual: 0"
+            android:textColor="#4338CA"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnCompartirResultado"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Récord actual: 0"
-        android:textSize="18sp"
-        android:layout_marginBottom="28dp" />
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#FACC15"
+        android:padding="12dp"
+        android:text="Compartir resultado"
+        android:textColor="#1E1B4B"
+        android:textStyle="bold" />
 
     <Button
         android:id="@+id/btnVolverMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Volver al menú" />
-    <Button
-        android:id="@+id/btnCompartirResultado"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Compartir resultado" />
+        android:backgroundTint="#312E81"
+        android:padding="12dp"
+        android:text="Volver al menú"
+        android:textColor="@android:color/white" />
 
 </LinearLayout>
