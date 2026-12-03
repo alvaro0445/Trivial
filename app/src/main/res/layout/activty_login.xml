@@ -1,56 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:background="#EEF2FF"
+    android:fitsSystemWindows="true"
     android:gravity="center"
-    android:padding="24dp"
-    android:background="@color/fondo_pantalla">
+    android:orientation="vertical"
+    android:padding="28dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Nombre app"
-        android:textSize="28sp"
-        android:textStyle="bold"
+    <!-- Logo arriba con bordes redondeados sin esquinas blancas -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="150dp"
+        android:layout_height="150dp"
         android:layout_marginBottom="32dp"
-        android:textColor="@color/texto_principal"/>
+        app:cardCornerRadius="32dp"
+        app:cardElevation="4dp">
+
+        <ImageView
+            android:id="@+id/imgLogoLogin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Logo CS2"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logotrivial" />
+    </androidx.cardview.widget.CardView>
 
     <EditText
         android:id="@+id/editUsername"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:hint="Nombre de usuario"
         android:inputType="textPersonName"
-        android:textColorHint="@color/texto_secundario"
-        android:layout_marginBottom="16dp" />
+        android:textColor="#1E1B4B"
+        android:textColorHint="#64748B" />
 
     <EditText
         android:id="@+id/editPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:hint="Contraseña"
         android:inputType="textPassword"
-        android:textColorHint="@color/texto_secundario"
-        android:layout_marginBottom="16dp" />
+        android:textColor="#1E1B4B"
+        android:textColorHint="#64748B" />
 
     <CheckBox
         android:id="@+id/checkRemember"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
         android:text="Mantener sesión iniciada"
-        android:textColor="@color/texto_secundario"
-        android:buttonTint="@color/color_boton"
-        android:layout_marginBottom="24dp" />
+        android:textColor="#334155"
+        app:buttonIconTint="@android:color/white"
+        app:buttonTint="#312E81" />
 
     <Button
         android:id="@+id/btnLogin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:backgroundTint="#312E81"
+        android:padding="12dp"
         android:text="Entrar"
-        android:textColor="@color/texto_boton"
-        android:backgroundTint="@color/color_boton"
-        />
+        android:textColor="@android:color/white"
+        android:textSize="16sp" />
 
 </LinearLayout>

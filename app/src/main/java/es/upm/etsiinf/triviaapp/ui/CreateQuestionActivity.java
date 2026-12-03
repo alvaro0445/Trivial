@@ -50,7 +50,7 @@ public class CreateQuestionActivity extends AppCompatActivity {
 
         if(textoPregunta.isEmpty() || textoRespuestaCor.isEmpty() || textoRespuestaIncor1.isEmpty()
                 || textoRespuestaIncor2.isEmpty() || textoRespuestaIncor3.isEmpty()){
-            Toast.makeText(this, "Rellena todos los huecos para guardar la pregunta",Toast.LENGTH_SHORT);
+            Toast.makeText(this, "Rellena todos los huecos para guardar la pregunta",Toast.LENGTH_SHORT).show();
             return;
         }
         btnGuardar.setEnabled(false);

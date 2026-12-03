@@ -1,59 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
+    android:background="#EEF2FF"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="20dp">
 
-    <!-- Nombre de la categoria aqui -->
+    <!-- Logo redondeado arriba -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="3dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Logo CS2"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logotrivial" />
+    </androidx.cardview.widget.CardView>
+
+    <!-- Barra superior con categoría y vidas -->
     <TextView
         android:id="@+id/txtCategoriaJuego"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
-        android:textSize="18sp"
+        android:layout_marginBottom="18dp"
+        android:background="#1E1B4B"
+        android:gravity="center"
+        android:padding="12dp"
+        android:textColor="#FACC15"
+        android:textSize="16sp"
         android:textStyle="bold" />
 
-    <!-- texto de la prgunta -->
+    <!-- Tarjeta de la pregunta -->
     <TextView
         android:id="@+id/txtPreguntaJuego"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="30dp"
+        android:layout_marginBottom="22dp"
+        android:background="#FFFFFF"
+        android:elevation="2dp"
+        android:padding="20dp"
         android:textAlignment="center"
-        android:textSize="22sp" />
+        android:textColor="#1E1B4B"
+        android:textSize="20sp"
+        android:textStyle="bold" />
 
-    <!-- las 4 opciones de respuesta -->
+    <!-- 4 opciones inspiradas en los colores del logo -->
     <Button
         android:id="@+id/btnRespuesta1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#CFFAFE"
+        android:padding="12dp"
+        android:textColor="#164E63"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnRespuesta2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#FEF08A"
+        android:padding="12dp"
+        android:textColor="#713F12"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnRespuesta3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#E9D5FF"
+        android:padding="12dp"
+        android:textColor="#581C87"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnRespuesta4"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:backgroundTint="#FED7AA"
+        android:padding="12dp"
+        android:textColor="#7C2D12"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnVolverCategorias"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:text="Back to categories" />
+        android:backgroundTint="#312E81"
+        android:text="Back to categories"
+        android:textColor="#FFFFFF" />
 
 </LinearLayout>

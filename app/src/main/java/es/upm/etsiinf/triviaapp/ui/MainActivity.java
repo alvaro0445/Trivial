@@ -224,7 +224,7 @@ public class MainActivity extends AppCompatActivity {
     private void downloadImages(List<Category> list) {
         for (Category c : list) {
             try {
-                String url = "seed/cat" + c.getId() + "/400/300";
+                String url = "id/" + getPicsumIdForCategory(c.getId()) + "/400/300";
 
                 Response<ResponseBody> response =
                         RetrofitClient.imageService.download(url).execute();
@@ -270,8 +270,10 @@ public class MainActivity extends AppCompatActivity {
                     toDownload.add(c);
                 } else {
                     runOnUiThread(() -> {
-                        c.setImage(image);
-                        adapter.notifyDataSetChanged();
+                        if(!isFinishing() && !isDestroyed()) {
+                            c.setImage(image);
+                            adapter.notifyDataSetChanged();
+                        }
                     });
                 }
             }
@@ -280,5 +282,20 @@ public class MainActivity extends AppCompatActivity {
                 downloadImages(toDownload);
             }
         });
+    }
+
+    private int getPicsumIdForCategory(int categoryId) {
+        switch (categoryId) {
+            case 9:  return 444; // Ciencia (libros)
+            case 21: return 73;   // Deportes (beisbol)
+            case 11: return 250;  // Cine (cámara vintage)
+            case 22: return 11;   // Geografía (paisaje natural)
+            case 23: return 142;  // Historia (edificio guapo)
+            case 12: return 193;  // Música (guitarra)
+            case 15: return 96;   // Videojuegos (mando de consola)
+            case 27: return 237;  // Animales (perro)
+            case Question.OWN_CATEGORY:
+            default: return 885;  // Mis preguntas (cuaderno y portátil)
+        }
     }
 }

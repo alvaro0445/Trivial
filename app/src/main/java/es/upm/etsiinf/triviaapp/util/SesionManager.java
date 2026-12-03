@@ -9,10 +9,12 @@ public class SesionManager {
 
     //Claves para guardar nombre de usuario, contraseña y si la sesion esta abierta
     private static final String KEY_USERNAME = "username";
-    private static final String KEY_IS_LOGGED_IN = "is_loged_in";
+    private static final String KEY_IS_LOGGED_IN = "is_logged_in";
     private static final String KEY_PASSWORD = "password";
 
     public static final int MAX_LIVES = 5;
+    public static final long REFILL_DELAY_MS = 8*60*60*1000L; //8 horas
+    private static final String KEY_NEXT_REFILL_TIME = "next_refill_time";
     private static final String KEY_LIVES = "lives";
     private static final String KEY_TOKEN = "opentdb_token";
 
@@ -50,7 +52,6 @@ public class SesionManager {
     public boolean checkCredentials(String username, String password){
         String savedUser = preferences.getString(KEY_USERNAME,"");
         String savedPassword = preferences.getString(KEY_PASSWORD,"");
-
         return savedUser.equals(username) && savedPassword.equals(password);
     }
     public String getUsername(){
@@ -62,14 +63,25 @@ public class SesionManager {
     }
 
     public void loseLife(){
-        editor.putInt(KEY_LIVES,Math.max(0,getLives()-1));
-        editor.apply();
+        int current= getLives();
+        if(current > 0) {
+            editor.putInt(KEY_LIVES,current - 1);
+            if (getNextRefillTime() == 0L) {
+                editor.putLong(KEY_NEXT_REFILL_TIME, System.currentTimeMillis() + REFILL_DELAY_MS);
+            }
+            editor.apply();
+        }
     }
 
     public void refillLives(){
         editor.putInt(KEY_LIVES,MAX_LIVES);
+        editor.putLong(KEY_NEXT_REFILL_TIME,0L);
         editor.apply();
     }
+    public long getNextRefillTime(){
+        return preferences.getLong(KEY_NEXT_REFILL_TIME,0L);
+    }
+
 
     public void saveToken(String token){
         editor.putString(KEY_TOKEN,token);

@@ -127,10 +127,7 @@ public class GameActivity extends AppCompatActivity {
             sessionManager.loseLife();
             Toast.makeText(this, "Incorrect! Was: " + correct, Toast.LENGTH_SHORT).show();
             if(sessionManager.getLives() <= 0){
-                Intent intent = new Intent(GameActivity.this,ResultActivity.class);
-                intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS,rights);
-                startActivity(intent);
-                finish();
+               goToResult();
                 return;
             }
         }
@@ -142,7 +139,7 @@ public class GameActivity extends AppCompatActivity {
     private void newQuestions(){
         if (categoryId == Question.OWN_CATEGORY) {
             Toast.makeText(this, "¡Has completado tus preguntas! Aciertos: " + rights, Toast.LENGTH_LONG).show();
-            finish();
+            goToResult();
             return;
         }
 
@@ -161,7 +158,7 @@ public class GameActivity extends AppCompatActivity {
                        if (isFinishing() || isDestroyed()) return;
                        if (nextBatch.isEmpty()) {
                            Toast.makeText(GameActivity.this, "No llegaron preguntas nuevas. Aciertos: " + rights, Toast.LENGTH_LONG).show();
-                           finish();
+                           goToResult();
                        } else {
                            questionsDownloaded = nextBatch;
                            actualIndex = 0;
@@ -176,7 +173,7 @@ public class GameActivity extends AppCompatActivity {
             public void onError(String mensajeError) {
                 if (isFinishing() || isDestroyed()) return;
                 Toast.makeText(GameActivity.this, "No conexion to download more. Rights: " + rights, Toast.LENGTH_LONG).show();
-                finish();
+                goToResult();
             }
         });
     }
@@ -200,5 +197,12 @@ public class GameActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putInt("actualIndex", actualIndex);
         outState.putInt("rights", rights);
+    }
+
+    private void goToResult() {
+        Intent intent = new Intent(GameActivity.this, ResultActivity.class);
+        intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS, rights);
+        startActivity(intent);
+        finish();
     }
 }
