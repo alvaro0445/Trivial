@@ -291,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
             case 11: return 250;  // Cine (cámara vintage)
             case 22: return 11;   // Geografía (paisaje natural)
             case 23: return 142;  // Historia (edificio guapo)
-            case 12: return 193;  // Música (guitarra)
+            case 12: return 453;  // Música (guitarra)
             case 15: return 96;   // Videojuegos (mando de consola)
             case 27: return 237;  // Animales (perro)
             case Question.OWN_CATEGORY:
