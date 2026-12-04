@@ -56,4 +56,8 @@ public class QuestionRepository {
     public String getCategoryImagePath(int categoryId) {
         return dao.getCategoryImagePath(categoryId);
     }
+
+    public List<Question> getAllByCategory(int categoryId) {
+        return dao.getAllByCategory(categoryId);
+    }
 }

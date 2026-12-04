@@ -2,55 +2,55 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:fitsSystemWindows="true">
+    android:padding="16dp">
 
     <!-- Cabecera: Vidas y Tiempo -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_marginBottom="10dp"
         android:gravity="center"
-        android:layout_marginBottom="10dp">
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/miLives"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
             android:text="Vidas: 5/5"
             android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginEnd="20dp"/>
+            android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/miTimer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Próxima vida en: 12:40"
-            android:textSize="16sp"/>
+            android:text="Vidas al máximo"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progressBar"
-         android:layout_width="wrap_content"
-         android:layout_height="wrap_content"
-         android:layout_gravity="center_horizontal"
-         android:visibility="gone" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:visibility="gone" />
 
-    <!-- La lista de categorías -->
+    <!-- La lista de categorías sin huecos -->
     <ListView
         android:id="@+id/miListaTrivia"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" /> <!-- El weight=1 hace que ocupe el espacio sobrante -->
+        android:layout_weight="1" />
 
     <!-- El botón de crear pregunta -->
     <Button
         android:id="@+id/btnCrearPregunta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Crear mi pregunta"
         android:layout_marginTop="10dp"
-       />
+        android:text="Crear mi pregunta" />
 
 </LinearLayout>

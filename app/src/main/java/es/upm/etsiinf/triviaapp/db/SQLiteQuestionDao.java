@@ -263,6 +263,43 @@ public class SQLiteQuestionDao implements QuestionDao{
     }
 
     @Override
+    public List<Question> getAllByCategory(int categoryId) {
+        List<Question> res = new ArrayList<>();
+        SQLiteDatabase db = helper.getReadableDatabase();
+
+        String selection = TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID + " = ?";
+        String[] selectionArgs = {String.valueOf(categoryId)};
+        String orderBy = TriviaContract.QuestionEntry._ID + " DESC";
+
+        try(Cursor cursor =db.query(
+                        TriviaContract.QuestionEntry.TABLE_NAME,
+                        PROJECTION,
+                        selection,
+                        selectionArgs,
+                        null,
+                        null,
+                        orderBy
+        )){
+
+            int idIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry._ID));
+            int questionIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_QUESTION));
+            int categoryIdIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_CATEGORY_ID));
+            int correctIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_CORRECT));
+            int inc1Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT1));
+            int inc2Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT2));
+            int inc3Index = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_INCORRECT3));
+            int answeredIndex = cursor.getColumnIndexOrThrow((TriviaContract.QuestionEntry.COLUMN_ANSWERED));
+            while (cursor.moveToNext()){
+                res.add(toQuestion( cursor, idIndex,  questionIndex,
+                        categoryIdIndex,  correctIndex,  inc1Index,  inc2Index,
+                        inc3Index, answeredIndex));
+            }
+        }
+
+        return res;
+    }
+
+    @Override
     public void saveCategoryImage(int categoryId, String path) {
         SQLiteDatabase db = helper.getWritableDatabase();
 

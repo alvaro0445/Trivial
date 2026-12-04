@@ -34,4 +34,6 @@ public interface QuestionDao {
 
     //Duevuelve la ruta o null si no se ha descargado
     String getCategoryImagePath(int categoryId);
+
+    List<Question> getAllByCategory(int categoryId);
 }

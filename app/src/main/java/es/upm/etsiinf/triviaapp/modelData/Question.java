@@ -96,5 +96,9 @@ public class Question {
         Collections.shuffle(questions);
         return questions;
     }
+    @Override
+    public String toString() {
+        return question + "\n✓ " + correctAnswer;
+    }
 }
 
