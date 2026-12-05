@@ -3,6 +3,8 @@ package es.upm.etsiinf.triviaapp.util;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import es.upm.etsiinf.triviaapp.service.RecuperarVidaJobService;
+
 public class SesionManager {
     //Nombre archivo donde guardamos preferencias
     private static final String PREFS_NAME = "SesionPrefs";
@@ -14,7 +16,7 @@ public class SesionManager {
 
     public static final int MAX_LIVES = 5;
     public static final long REFILL_DELAY_MS = 8*60*60*1000L; //8 horas
-    // public static final long REFILL_DELAY_MS = 30*1000L; // 30 segundos (para probar)
+    //public static final long REFILL_DELAY_MS = 30*1000L; // 30 segundos (para probar)
     private static final String KEY_NEXT_REFILL_TIME = "next_refill_time";
     private static final String KEY_LIVES = "lives";
     private static final String KEY_TOKEN = "opentdb_token";
@@ -22,10 +24,12 @@ public class SesionManager {
     private final SharedPreferences preferences;
     private final SharedPreferences.Editor editor;
 
+    private final Context context;
     public SesionManager(Context context){
         //Mode private: Indica que el almacenamiento pertenece de forma privada a la aplicación.
         preferences=context.getSharedPreferences(PREFS_NAME,Context.MODE_PRIVATE);
         editor= preferences.edit();
+        this.context = context.getApplicationContext();
     }
 
     //Guardamos si mantenemos las sesion iniciada o no
@@ -70,6 +74,7 @@ public class SesionManager {
             editor.putInt(KEY_LIVES,current - 1);
             if (getNextRefillTime() == 0L) {
                 editor.putLong(KEY_NEXT_REFILL_TIME, System.currentTimeMillis() + REFILL_DELAY_MS);
+                RecuperarVidaJobService.scheduleJob(context, REFILL_DELAY_MS);
             }
             editor.apply();
         }

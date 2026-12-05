@@ -1,6 +1,8 @@
 package es.upm.etsiinf.triviaapp.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -11,7 +13,12 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
@@ -44,6 +51,8 @@ public class MainActivity extends AppCompatActivity {
     private CategoryAdapter adapter;
     private List<Category> categories;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private static final int REQUEST_NOTIFICATIONS = 100;
 
     private final Runnable timerRunnable = new Runnable() {
         @Override
@@ -104,6 +113,9 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this,CreateQuestionActivity.class);
             startActivity(intent);
         });
+
+        pedirPermisoNotificaciones();
+
         }
 
 
@@ -319,6 +331,22 @@ public class MainActivity extends AppCompatActivity {
             case 27: return 237;  // Animales (perro)
             case Question.OWN_CATEGORY:
             default: return 885;  // Mis preguntas (cuaderno y portátil)
+        }
+    }
+
+
+    private void pedirPermisoNotificaciones() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+        }
+    }
+
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            if (grantResults.length == 0 || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "No te avisaremos cuando recuperes las vidas", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }

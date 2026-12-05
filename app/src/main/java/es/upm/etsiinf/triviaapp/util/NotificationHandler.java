@@ -37,7 +37,7 @@ public class NotificationHandler extends ContextWrapper {
     }
 
     public void createChannels(){
-        NotificationChannel livesChannel = new NotificationChannel(CHANNEL_ID,CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel livesChannel = new NotificationChannel(CHANNEL_ID,CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH);
         livesChannel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         getManager().createNotificationChannel(livesChannel);
     }
