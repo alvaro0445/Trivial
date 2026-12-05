@@ -14,6 +14,7 @@ public class SesionManager {
 
     public static final int MAX_LIVES = 5;
     public static final long REFILL_DELAY_MS = 8*60*60*1000L; //8 horas
+    // public static final long REFILL_DELAY_MS = 30*1000L; // 30 segundos (para probar)
     private static final String KEY_NEXT_REFILL_TIME = "next_refill_time";
     private static final String KEY_LIVES = "lives";
     private static final String KEY_TOKEN = "opentdb_token";
@@ -59,6 +60,7 @@ public class SesionManager {
     }
 
     public int getLives(){
+        checkLives();   // Cuando se abra la app que revise si se deben de actualizar las vidas
         return preferences.getInt(KEY_LIVES,MAX_LIVES);
     }
 
@@ -82,6 +84,15 @@ public class SesionManager {
         return preferences.getLong(KEY_NEXT_REFILL_TIME,0L);
     }
 
+    public void checkLives() {
+        long nextRefill = getNextRefillTime(); // almacenamos cuanto le queda para restaurar vidas
+
+        if(nextRefill != 0L && System.currentTimeMillis() >= nextRefill) {  // si ahora es más tarde que la hora actual es cuando rellenamos las vidas
+            refillLives();
+        }
+    }
+
+    public long getRemainingTime() { return getNextRefillTime() - System.currentTimeMillis(); }     // devuelve el tiempo que queda para que se actualicen las vidas
 
     public void saveToken(String token){
         editor.putString(KEY_TOKEN,token);

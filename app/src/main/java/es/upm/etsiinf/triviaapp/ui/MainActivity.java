@@ -36,6 +36,7 @@ import retrofit2.Response;
 public class MainActivity extends AppCompatActivity {
     private static final int QUESTIONS_PER_GAME = 10;
     private TextView miLives;
+    private TextView miTimer;
     private ListView miList;
     private SesionManager sessionManager;
     private ProgressBar progressBar;
@@ -43,6 +44,14 @@ public class MainActivity extends AppCompatActivity {
     private CategoryAdapter adapter;
     private List<Category> categories;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable timerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            updateLives();
+            mainHandler.postDelayed(this, 1000); // cada segundo se actualiza el tiempo
+        }
+    };
     private static final long RATE_LIMIT_MS = 5100;
 
     private final ExecutorService executor =
@@ -56,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
         sessionManager = new SesionManager(this);
         repository = new QuestionRepository(this);
         miLives = findViewById(R.id.miLives);
+        miTimer = findViewById(R.id.miTimer);
         miList = findViewById(R.id.miListaTrivia);
         Button btnCreate = findViewById(R.id.btnCrearPregunta);
         progressBar = findViewById(R.id.progressBar);
@@ -101,6 +111,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         updateLives();
         howManyQuestionsLeft();
+        mainHandler.postDelayed(timerRunnable, 1000);   // cada vez que entramos en pantalla principal actualizamos el temporizador
     }
 
 
@@ -119,7 +130,19 @@ public class MainActivity extends AppCompatActivity {
                });
     }
     private void updateLives(){
-        miLives.setText("Vidas: " + sessionManager.getLives() + "/" + SesionManager.MAX_LIVES);
+        int lives = sessionManager.getLives();
+        miLives.setText("Vidas: " + lives + "/" + SesionManager.MAX_LIVES);
+
+        if(lives == SesionManager.MAX_LIVES) {
+            miTimer.setText("Vidas al máximo");
+        } else {
+            long seconds = sessionManager.getRemainingTime() / 1000;
+            long hours = seconds/3600;
+            long minutes = (seconds%3600) /60;
+            seconds = seconds%60;
+
+            miTimer.setText(String.format("%02d:%02d:%02d", hours, minutes, seconds));
+        }
     }
 
     private void loadQuestions(){
