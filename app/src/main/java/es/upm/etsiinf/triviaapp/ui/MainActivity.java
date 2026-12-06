@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.session.MediaSessionManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -71,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
 
+
         sessionManager = new SesionManager(this);
         repository = new QuestionRepository(this);
         miLives = findViewById(R.id.miLives);
@@ -78,6 +80,8 @@ public class MainActivity extends AppCompatActivity {
         miList = findViewById(R.id.miListaTrivia);
         Button btnCreate = findViewById(R.id.btnCrearPregunta);
         progressBar = findViewById(R.id.progressBar);
+
+        //sessionManager.refillLives();
 
         // prueba
         categories = new ArrayList<>();

@@ -2,6 +2,7 @@ package es.upm.etsiinf.triviaapp.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import es.upm.etsiinf.triviaapp.service.RecuperarVidaJobService;
 
@@ -93,11 +94,18 @@ public class SesionManager {
         long nextRefill = getNextRefillTime(); // almacenamos cuanto le queda para restaurar vidas
 
         if(nextRefill != 0L && System.currentTimeMillis() >= nextRefill) {  // si ahora es más tarde que la hora actual es cuando rellenamos las vidas
-            refillLives();
+            //refillLives();
+
         }
     }
 
-    public long getRemainingTime() { return getNextRefillTime() - System.currentTimeMillis(); }     // devuelve el tiempo que queda para que se actualicen las vidas
+    public long getRemainingTime() {
+        long nextRefill = getNextRefillTime();
+        if(nextRefill==0L){
+            return 0L;
+        }
+        return Math.max(0L,nextRefill-System.currentTimeMillis());
+    }     // devuelve el tiempo que queda para que se actualicen las vidas
 
     public void saveToken(String token){
         editor.putString(KEY_TOKEN,token);
