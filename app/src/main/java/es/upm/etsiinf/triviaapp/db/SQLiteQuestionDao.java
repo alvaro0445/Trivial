@@ -12,9 +12,15 @@ import java.util.List;
 
 import es.upm.etsiinf.triviaapp.modelData.Question;
 
+/**
+ * Implementacion en SQLite de QuestionDao
+ * Permite el acces a la base de datos con consultas y cursores para gestioanr
+ * pregutnas e imagenes
+ */
 public class SQLiteQuestionDao implements QuestionDao{
     private final DbHelper helper;
 
+    //Proyeccion con todas las columnas de la tabla de preguntas
     private static final String[] PROJECTION ={
             TriviaContract.QuestionEntry._ID,
             TriviaContract.QuestionEntry.COLUMN_QUESTION,
@@ -26,10 +32,18 @@ public class SQLiteQuestionDao implements QuestionDao{
             TriviaContract.QuestionEntry.COLUMN_ANSWERED
     };
 
+    /**
+     * Constructor del DAO
+     *
+     * @param helper Gestor de apertura y creacion de la base de datos SQLite
+     */
     public SQLiteQuestionDao(DbHelper helper) {
         this.helper = helper;
     }
 
+    /**
+     * Convierte un objeto Question en un ContentValues para insertar o actualizar en SQLite
+     */
     private ContentValues toContentValues(Question question){
         ContentValues values= new ContentValues();
         values.put(TriviaContract.QuestionEntry.COLUMN_QUESTION,question.getQuestion());
@@ -43,6 +57,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return values;
     }
 
+    //Reconstruye un objeto Question a partir de la fila actual de un Cursor
     private Question toQuestion(Cursor cursor, int idIndex, int questionIndex,
                                 int categoryIdIndex, int correctIndex, int inc1Index, int inc2Index,
                                 int inc3Index,int answeredIndex){
@@ -62,6 +77,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return q;
     }
 
+    //Inserta un lote de preguntas, ignora dupicados y actualiza el ID en cada objeto insertado
     @Override
     public int insertAll(List<Question> questions) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -87,6 +103,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return inserted;
     }
 
+    //Inserta una unica pregunta en la tabla (para preguntas personalizadas)
     @Override
     public long insert(Question question) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -95,6 +112,7 @@ public class SQLiteQuestionDao implements QuestionDao{
                 null,values,SQLiteDatabase.CONFLICT_IGNORE);
     }
 
+    //Recupera una pregunta concreta por su ID
     @Override
     public Question getById(long id) {
         SQLiteDatabase db = helper.getReadableDatabase();
@@ -129,6 +147,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         }
     }
 
+    //Obtiene hasta un limite de preguntas no respondidas de una categoria de orden aleatorio
     @Override
     public List<Question> getUnanswered(int categoryId, int limit) {
         List<Question> res = new ArrayList<>();
@@ -168,7 +187,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return res;
     }
 
-    //Sesion 8b, apdo 156
+    //Devuelve el numero de total preguntas en una categoria
     @Override
     public int countByCategory(int categoryId) {
         SQLiteDatabase db = helper.getReadableDatabase();
@@ -183,6 +202,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         );
     }
 
+    //Devuelve numero de preguntas pendientes de responder
     @Override
     public int countUnanswered(int categoryId) {
         SQLiteDatabase db = helper.getReadableDatabase();
@@ -198,6 +218,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         );
     }
 
+    //Actualiza todos los campos de una pregunta existente por su ID
     @Override
     public boolean update(Question question) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -213,6 +234,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return updatedRows > 0;
     }
 
+    //Marca pregunta como marcada tras jugarla
     @Override
     public boolean markAnswered(long id) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -230,6 +252,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return updatedRows > 0;
     }
 
+    //Reinicia estado de todas las preguntas de una categoria cuando se han agotado preguntas disponibles
     @Override
     public int resetAnswered(int categoryId) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -245,6 +268,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         );
     }
 
+    //Elimina una pregunta
     @Override
     public boolean delete(long id) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -262,6 +286,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return deletedRows > 0;
     }
 
+    //Lista preguntas de una categoria
     @Override
     public List<Question> getAllByCategory(int categoryId) {
         List<Question> res = new ArrayList<>();
@@ -299,6 +324,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         return res;
     }
 
+    //Gurada o actualiza la ruta local de la imagen descargada para una categoria
     @Override
     public void saveCategoryImage(int categoryId, String path) {
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -315,6 +341,7 @@ public class SQLiteQuestionDao implements QuestionDao{
         );
     }
 
+    //* Recupera la ruta en almacenamiento interno de la imagen asociada a una categoría.
     @Override
     public String getCategoryImagePath(int categoryId) {
         SQLiteDatabase db = helper.getReadableDatabase();

@@ -40,7 +40,7 @@ public class RecuperarVidaJobService extends JobService {
                 executor.execute(() -> {
                     QuestionRepository repository = new QuestionRepository(getApplicationContext());
                     try {
-                        int inserted = dao.insertAll(questions);
+                        int inserted = repository.addQuestions(questions);
                         NotificationHandler handler = new NotificationHandler(getApplicationContext());
                         handler.getManager().notify(NotificationHandler.NOTIFICATION_ID, handler.createNotification("Vidas recuperadas",
                                 "Las vidas se han recuperado y tienes " + inserted + " nuevas preguntas. A jugar!").build());
