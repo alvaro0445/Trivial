@@ -14,9 +14,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import es.upm.etsiinf.triviaapp.R;
+import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Question;
-import es.upm.etsiinf.triviaapp.util.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
 
 public class GameActivity extends AppCompatActivity {
@@ -101,6 +101,12 @@ public class GameActivity extends AppCompatActivity {
         List<String> options = actualQuestion.getShuffleAnswers();
         String correct = actualQuestion.getCorrectAnswer();
 
+        if (options.size() < 4) {
+            actualIndex++;
+            showQuestion();
+            return;
+        }
+
         btn1.setText(options.get(0));
         btn2.setText(options.get(1));
         btn3.setText(options.get(2));
@@ -146,7 +152,7 @@ public class GameActivity extends AppCompatActivity {
         enableBtns(false);
         txtQuestion.setText("Getting 10 more questions...");
 
-        QuestionDownloader.download(this, categoryId, null, new QuestionDownloader.OnDownloadListener() {
+        RetrofitClient.QuestionDownloader.download(this, categoryId, null, new RetrofitClient.QuestionDownloader.OnDownloadListener() {
             @Override
             public void onSuccess(List<Question> questions) {
                 if (isFinishing() || isDestroyed()) return;
@@ -187,7 +193,6 @@ public class GameActivity extends AppCompatActivity {
     }
     @Override
     protected void onDestroy() {
-        executor.execute(() -> repository.close());
         executor.shutdown();
         super.onDestroy();
     }

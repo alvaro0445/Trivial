@@ -84,7 +84,7 @@ public class CategoryAdapter extends BaseAdapter {
         //Si no existe vista reciclable, inflamos el layout desde XMl e inicializamos el ViewHolder
         if (convertView == null) {
             LayoutInflater inflater = LayoutInflater.from(context);
-            convertView = inflater.inflate(R.layout.item_category, null);
+            convertView = inflater.inflate(R.layout.item_category, parent, false);
 
             holder = new ViewHolder();
             holder.txtNombre = convertView.findViewById(R.id.txtNombreCategoria);
@@ -102,7 +102,7 @@ public class CategoryAdapter extends BaseAdapter {
         Category cat = listaCategorias.get(position);
         holder.txtNombre.setText(cat.getNombre());
         holder.txtNumPreguntas.setText(cat.getNumeroPreguntas() + " preguntas guardadas");
-        convertView.setBackground(new ColorDrawable(cat.getColor()));
+        convertView.setBackgroundColor(cat.getColor());
         holder.imgCategoria.setImageBitmap(cat.getImage());
 
         return convertView;

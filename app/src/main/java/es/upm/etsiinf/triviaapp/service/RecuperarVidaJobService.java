@@ -6,20 +6,16 @@ import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
 import android.util.Log;
-import android.widget.Toast;
 
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import es.upm.etsiinf.triviaapp.db.DbHelper;
+import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
-import es.upm.etsiinf.triviaapp.db.SQLiteQuestionDao;
 import es.upm.etsiinf.triviaapp.modelData.Question;
-import es.upm.etsiinf.triviaapp.ui.GameActivity;
 import es.upm.etsiinf.triviaapp.util.NotificationHandler;
-import es.upm.etsiinf.triviaapp.util.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
 
 public class RecuperarVidaJobService extends JobService {
@@ -34,7 +30,7 @@ public class RecuperarVidaJobService extends JobService {
         Random random = new Random();
         int categoryId = ids[random.nextInt(ids.length)];
 
-        QuestionDownloader.download(this, categoryId, null, new QuestionDownloader.OnDownloadListener() {
+        RetrofitClient.QuestionDownloader.download(this, categoryId, 5,null, new RetrofitClient.QuestionDownloader.OnDownloadListener() {
             @Override
             public void onSuccess(List<Question> questions) {
                 executor.execute(() -> {
@@ -45,7 +41,6 @@ public class RecuperarVidaJobService extends JobService {
                         handler.getManager().notify(NotificationHandler.NOTIFICATION_ID, handler.createNotification("Vidas recuperadas",
                                 "Las vidas se han recuperado y tienes " + inserted + " nuevas preguntas. A jugar!").build());
                     } finally {
-                        repository.close();
                         jobFinished(params, false);
                     }
                 });

@@ -4,7 +4,6 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.media.session.MediaSessionManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,7 +32,6 @@ import es.upm.etsiinf.triviaapp.R;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Category;
 import es.upm.etsiinf.triviaapp.modelData.Question;
-import es.upm.etsiinf.triviaapp.util.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
 import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.util.ImageStorageUtils;
@@ -130,6 +128,12 @@ public class MainActivity extends AppCompatActivity {
         mainHandler.postDelayed(timerRunnable, 1000);   // cada vez que entramos en pantalla principal actualizamos el temporizador
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        mainHandler.removeCallbacks(timerRunnable);
+    }
+
 
     private void howManyQuestionsLeft(){
                executor.execute(() -> {
@@ -166,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
         executor.execute(() -> {
             for (Category c : categories) {
                 if (c.getId() != Question.OWN_CATEGORY &&
-                        repository.getUnansweredCountByCategory(c.getId()) < QUESTIONS_PER_GAME) {
+                        repository.getUnansweredCountByCategory(c.getId()) == 0) {
                     toDownload.add(c);
                 }
             }
@@ -189,19 +193,19 @@ public class MainActivity extends AppCompatActivity {
         miList.setEnabled(false);
 
         Category current = list.get(index);
-        QuestionDownloader.download(
+        RetrofitClient.QuestionDownloader.download(
                 MainActivity.this,
                 current.getId(),
                 null,
-                new QuestionDownloader.OnDownloadListener() {
+                new RetrofitClient.QuestionDownloader.OnDownloadListener() {
                     @Override
                     public void onSuccess(List<Question> questions) {
                         if (isFinishing() || isDestroyed()) return;
                         executor.execute(() -> {
                             repository.addQuestions(questions);
                             howManyQuestionsLeft();
+                            runOnUiThread(() -> scheduleNext(list, index));
                          });
-                        scheduleNext(list,index);
                     }
 
                     @Override
@@ -255,7 +259,6 @@ public class MainActivity extends AppCompatActivity {
 
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
-        executor.execute(() -> {repository.close();});
         executor.shutdown();
         super.onDestroy();
     }

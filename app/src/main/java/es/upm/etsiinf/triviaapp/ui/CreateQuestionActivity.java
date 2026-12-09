@@ -168,7 +168,6 @@ public class CreateQuestionActivity extends AppCompatActivity {
         });
     }
     protected void onDestroy() {
-        executor.execute(() -> {repositorio.close();});
         executor.shutdown();
         super.onDestroy();
     }
