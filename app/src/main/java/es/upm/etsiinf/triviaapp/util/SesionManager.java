@@ -16,8 +16,8 @@ public class SesionManager {
     private static final String KEY_PASSWORD = "password";
 
     public static final int MAX_LIVES = 5;
-    public static final long REFILL_DELAY_MS = 8*60*60*1000L; //8 horas
-    //public static final long REFILL_DELAY_MS = 30*1000L; // 30 segundos (para probar)
+    //public static final long REFILL_DELAY_MS = 8*60*60*1000L; //8 horas
+    public static final long REFILL_DELAY_MS = 30*1000L; // 30 segundos (para probar)
     private static final String KEY_NEXT_REFILL_TIME = "next_refill_time";
     private static final String KEY_LIVES = "lives";
     private static final String KEY_TOKEN = "opentdb_token";

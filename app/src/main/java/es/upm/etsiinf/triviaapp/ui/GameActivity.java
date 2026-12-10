@@ -15,7 +15,6 @@ import java.util.concurrent.Executors;
 
 import es.upm.etsiinf.triviaapp.R;
 import es.upm.etsiinf.triviaapp.api.QuestionDownloader;
-import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Question;
 import es.upm.etsiinf.triviaapp.util.SesionManager;
@@ -31,7 +30,7 @@ public class GameActivity extends AppCompatActivity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private String categoryName;
     private int actualIndex = 0;
-    private int rights = 0;
+    private int corrects = 0;
     private int categoryId;
     private int totalInDb = 0;
     private int answeredInDb = 0;
@@ -70,7 +69,7 @@ public class GameActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             actualIndex = savedInstanceState.getInt("actualIndex", 0);
-            rights = savedInstanceState.getInt("rights", 0);
+            corrects = savedInstanceState.getInt("rights", 0);
         }
         showQuestion();
 
@@ -128,7 +127,7 @@ public class GameActivity extends AppCompatActivity {
             executor.execute(() -> repository.markQuestionAsAnswered(questionId));
         }
         if (selected.equals(correct)) {
-            rights++;
+            corrects++;
             Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show();
         } else {
             sessionManager.loseLife();
@@ -145,7 +144,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void newQuestions(){
         if (categoryId == Question.OWN_CATEGORY) {
-            Toast.makeText(this, "¡You completed all the questions! Score: " + rights, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "¡You completed all the questions! Score: " + corrects, Toast.LENGTH_LONG).show();
             goToResult();
             return;
         }
@@ -164,7 +163,7 @@ public class GameActivity extends AppCompatActivity {
                    runOnUiThread(() ->{
                        if (isFinishing() || isDestroyed()) return;
                        if (nextBatch.isEmpty()) {
-                           Toast.makeText(GameActivity.this, "No new questions downloaded. Score: " + rights, Toast.LENGTH_LONG).show();
+                           Toast.makeText(GameActivity.this, "No new questions downloaded. Score: " + corrects, Toast.LENGTH_LONG).show();
                            goToResult();
                        } else {
                            questionsDownloaded = nextBatch;
@@ -179,7 +178,7 @@ public class GameActivity extends AppCompatActivity {
             @Override
             public void onError(String mensajeError) {
                 if (isFinishing() || isDestroyed()) return;
-                Toast.makeText(GameActivity.this, "No internet to download more. Score: " + rights, Toast.LENGTH_LONG).show();
+                Toast.makeText(GameActivity.this, "No internet to download more. Score: " + corrects, Toast.LENGTH_LONG).show();
                 goToResult();
             }
         });
@@ -202,12 +201,12 @@ public class GameActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt("actualIndex", actualIndex);
-        outState.putInt("rights", rights);
+        outState.putInt("rights", corrects);
     }
 
     private void goToResult() {
         Intent intent = new Intent(GameActivity.this, ResultActivity.class);
-        intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS, rights);
+        intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS, corrects);
         startActivity(intent);
         finish();
     }
