@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 
 import es.upm.etsiinf.triviaapp.adapter.CategoryAdapter;
 import es.upm.etsiinf.triviaapp.R;
+import es.upm.etsiinf.triviaapp.api.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Category;
 import es.upm.etsiinf.triviaapp.modelData.Question;
@@ -193,11 +194,11 @@ public class MainActivity extends AppCompatActivity {
         miList.setEnabled(false);
 
         Category current = list.get(index);
-        RetrofitClient.QuestionDownloader.download(
+        QuestionDownloader.download(
                 MainActivity.this,
                 current.getId(),
                 null,
-                new RetrofitClient.QuestionDownloader.OnDownloadListener() {
+                new QuestionDownloader.OnDownloadListener() {
                     @Override
                     public void onSuccess(List<Question> questions) {
                         if (isFinishing() || isDestroyed()) return;

@@ -12,6 +12,7 @@ import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import es.upm.etsiinf.triviaapp.api.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Question;
@@ -30,7 +31,7 @@ public class RecuperarVidaJobService extends JobService {
         Random random = new Random();
         int categoryId = ids[random.nextInt(ids.length)];
 
-        RetrofitClient.QuestionDownloader.download(this, categoryId, 5,null, new RetrofitClient.QuestionDownloader.OnDownloadListener() {
+        QuestionDownloader.download(this, categoryId, 5,null, new QuestionDownloader.OnDownloadListener() {
             @Override
             public void onSuccess(List<Question> questions) {
                 executor.execute(() -> {

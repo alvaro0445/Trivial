@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import es.upm.etsiinf.triviaapp.R;
+import es.upm.etsiinf.triviaapp.api.QuestionDownloader;
 import es.upm.etsiinf.triviaapp.api.RetrofitClient;
 import es.upm.etsiinf.triviaapp.db.QuestionRepository;
 import es.upm.etsiinf.triviaapp.modelData.Question;
@@ -152,7 +153,7 @@ public class GameActivity extends AppCompatActivity {
         enableBtns(false);
         txtQuestion.setText("Getting 10 more questions...");
 
-        RetrofitClient.QuestionDownloader.download(this, categoryId, null, new RetrofitClient.QuestionDownloader.OnDownloadListener() {
+        QuestionDownloader.download(this, categoryId, null, new QuestionDownloader.OnDownloadListener() {
             @Override
             public void onSuccess(List<Question> questions) {
                 if (isFinishing() || isDestroyed()) return;
