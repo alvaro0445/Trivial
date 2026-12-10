@@ -101,7 +101,7 @@ public class CategoryAdapter extends BaseAdapter {
         // Obtenemos la categoria correspondiente y volcamos sus datos en la interfaz
         Category cat = listaCategorias.get(position);
         holder.txtNombre.setText(cat.getNombre());
-        holder.txtNumPreguntas.setText(cat.getNumeroPreguntas() + " preguntas guardadas");
+        holder.txtNumPreguntas.setText(cat.getNumeroPreguntas() + " saved questions");
         convertView.setBackgroundColor(cat.getColor());
         holder.imgCategoria.setImageBitmap(cat.getImage());
 

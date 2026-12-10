@@ -39,8 +39,8 @@ public class RecuperarVidaJobService extends JobService {
                     try {
                         int inserted = repository.addQuestions(questions);
                         NotificationHandler handler = new NotificationHandler(getApplicationContext());
-                        handler.getManager().notify(NotificationHandler.NOTIFICATION_ID, handler.createNotification("Vidas recuperadas",
-                                "Las vidas se han recuperado y tienes " + inserted + " nuevas preguntas. A jugar!").build());
+                        handler.getManager().notify(NotificationHandler.NOTIFICATION_ID, handler.createNotification("Lives restored",
+                                "Your lives have been restored and you have " + inserted + " new questions. Let's play!").build());
                     } finally {
                         jobFinished(params, false);
                     }
@@ -49,9 +49,9 @@ public class RecuperarVidaJobService extends JobService {
 
             @Override
             public void onError(String mensajeError) {
-                Log.e("TRIVIA_JOB", "Error al descargar la preguntas"+mensajeError);
+                Log.e("TRIVIA_JOB", "Error downloading questions: "+mensajeError);
                 NotificationHandler handler = new NotificationHandler(getApplicationContext());
-                handler.getManager().notify(NotificationHandler.NOTIFICATION_ID, handler.createNotification("Vidas recuperadas", "Vuelves a tener " + SesionManager.MAX_LIVES + " vidas. A jugar!").build());
+                handler.getManager().notify(NotificationHandler.NOTIFICATION_ID, handler.createNotification("Lives restored", "You have " + SesionManager.MAX_LIVES + " lives again. Let's play!").build());
 
                 jobFinished(params,false);
             }

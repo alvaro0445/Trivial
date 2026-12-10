@@ -60,7 +60,7 @@ public class GameActivity extends AppCompatActivity {
         }
 
         if (questionsDownloaded == null || questionsDownloaded.isEmpty()) {
-            Toast.makeText(this, "No hay preguntas disponibles", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No questions available", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -94,7 +94,7 @@ public class GameActivity extends AppCompatActivity {
                 answeredInDb = answered;
 
                 int actual = Math.min(answered+1,totalInDb);
-                txtCategory.setText(categoryName + " (" + actual + "/" + totalInDb + ")  Vidas:" + sessionManager.getLives());
+                txtCategory.setText(categoryName + " (" + actual + "/" + totalInDb + ")  Lives:" + sessionManager.getLives());
             });
         });
 
@@ -145,7 +145,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void newQuestions(){
         if (categoryId == Question.OWN_CATEGORY) {
-            Toast.makeText(this, "¡Has completado tus preguntas! Aciertos: " + rights, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "¡You completed all the questions! Score: " + rights, Toast.LENGTH_LONG).show();
             goToResult();
             return;
         }
@@ -164,7 +164,7 @@ public class GameActivity extends AppCompatActivity {
                    runOnUiThread(() ->{
                        if (isFinishing() || isDestroyed()) return;
                        if (nextBatch.isEmpty()) {
-                           Toast.makeText(GameActivity.this, "No llegaron preguntas nuevas. Aciertos: " + rights, Toast.LENGTH_LONG).show();
+                           Toast.makeText(GameActivity.this, "No new questions downloaded. Score: " + rights, Toast.LENGTH_LONG).show();
                            goToResult();
                        } else {
                            questionsDownloaded = nextBatch;
@@ -179,7 +179,7 @@ public class GameActivity extends AppCompatActivity {
             @Override
             public void onError(String mensajeError) {
                 if (isFinishing() || isDestroyed()) return;
-                Toast.makeText(GameActivity.this, "No conexion to download more. Rights: " + rights, Toast.LENGTH_LONG).show();
+                Toast.makeText(GameActivity.this, "No internet to download more. Score: " + rights, Toast.LENGTH_LONG).show();
                 goToResult();
             }
         });

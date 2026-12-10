@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:gravity="center"
-            android:text="Crear pregunta"
+            android:text="Create question"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:hint="Escribe la pregunta"
+            android:hint="Write your question"
             android:inputType="textCapSentences|textMultiLine"
             android:minLines="2" />
 
@@ -35,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:hint="Respuesta correcta"
+            android:hint="Correct answer"
             android:inputType="textCapSentences" />
 
         <EditText
@@ -43,7 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:hint="Respuesta incorrecta 1"
+            android:hint="Wrong answer 1"
             android:inputType="textCapSentences" />
 
         <EditText
@@ -51,7 +51,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:hint="Respuesta incorrecta 2"
+            android:hint="Wrong answer 2"
             android:inputType="textCapSentences" />
 
         <EditText
@@ -59,7 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:hint="Respuesta incorrecta 3"
+            android:hint="Wrong answer 3"
             android:inputType="textCapSentences" />
 
         <Button
@@ -67,14 +67,14 @@
             android:layout_width="match_parent"
             android:layout_height="57dp"
             android:layout_marginBottom="8dp"
-            android:text="Guardar pregunta" />
+            android:text="Save" />
 
         <Button
             android:id="@+id/btnBorrarPregunta"
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginBottom="8dp"
-            android:text="Borrar pregunta"
+            android:text="Delete the question"
             android:visibility="gone" />
 
         <Button
@@ -82,13 +82,13 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginBottom="16dp"
-            android:text="Cancelar" />
+            android:text="Cancel" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Mis preguntas (pulsa para editar, mantén para borrar):"
+            android:text="My questions (click to modify):"
             android:textSize="15sp"
             android:textStyle="bold" />
 

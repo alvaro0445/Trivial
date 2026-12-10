@@ -21,7 +21,7 @@ public class NotificationHandler extends ContextWrapper {
     //Identificador unico del canal de noitificaciones
     private static final String CHANNEL_ID = "vidas";
 
-    private static final String CHANNEL_NAME = "recuperacion de vidas";
+    private static final String CHANNEL_NAME = "Lives recovery";
 
     public static final int NOTIFICATION_ID = 1;
 

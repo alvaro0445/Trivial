@@ -47,7 +47,7 @@ public class QuestionDownloader {
      */
     public static void download(Context context, int categoryId, int amount, ProgressBar progressBar, OnDownloadListener listener) {
         if (descargando) {
-            fail(context.getApplicationContext(), listener, "There is a download on going");
+            fail(context.getApplicationContext(), listener, "There is a download in progress");
             return;
         }
         descargando = true;
@@ -75,7 +75,7 @@ public class QuestionDownloader {
                     executeDownload(context, categoryId, amount, nuevoToken, progressBar, sesionManager, listener, retries);
                 } else {
                     finish(progressBar);
-                    fail(context, listener, "Error al obtener token de sesion");
+                    fail(context, listener, "Error obtaining session token");
                 }
             }
 
@@ -114,19 +114,19 @@ public class QuestionDownloader {
                     } else {
                         // HTTP correcto pero la API indica error (1 = pocas preguntas, 5 = rate limit)
                         finish(progressBar);
-                        fail(context, listener, "OpenTDB: código " + code);
+                        fail(context, listener, "OpenTDB: code " + code);
                     }
                 } else {
                     // Respondió el servidor pero con error HTTP
                     finish(progressBar);
-                    fail(context, listener, "Error HTTP: " + response.code());
+                    fail(context, listener, "HTTP Error: " + response.code());
                 }
             }
 
             @Override
             public void onFailure(Call<TriviaResponse> call, Throwable t) {
                 finish(progressBar);
-                fail(context, listener, "Error de red: " + t.getMessage());
+                fail(context, listener, "Network error: " + t.getMessage());
             }
         });
     }

@@ -40,9 +40,9 @@ public class ResultActivity extends AppCompatActivity{
                 editor.putInt(RECORD, recordActual);
                 editor.apply();
             }
-            respuestasCor.setText("Preguntas acertadas: " + respuestasCorAct);
-            record.setText(esNuevoRecord ? "¡Nuevo récord!: " + recordActual :
-                    "Record actual: " + recordActual);
+            respuestasCor.setText("Correct answers: " + respuestasCorAct);
+            record.setText(esNuevoRecord ? "New record!: " + recordActual :
+                    "Current record: " + recordActual);
 
             final int recordfinal=recordActual;
             final boolean nuevoRecordFinal = esNuevoRecord;
@@ -51,25 +51,25 @@ public class ResultActivity extends AppCompatActivity{
             btnCompartir.setOnClickListener(v->{
                 String estadoCompartir;
                 if(nuevoRecordFinal){
-                    estadoCompartir = "Estoy que me salgo, ¡NUEVO RECORD!";
+                    estadoCompartir = "I'm on fire, NEW RECORD!";
                 }else if ( respuestasCorAct==0){
-                    estadoCompartir = "Estoy gafado, o ha sido mi día";
+                    estadoCompartir = "Not my day, completely jinxed!";
                 }else if(respuestasCorAct >= 10){
-                    estadoCompartir="Me la he marcado, vaya racha";
+                    estadoCompartir="Crushed it, what a streak!";
                 }else{
-                    estadoCompartir="Me he echado una partidilla al CS2";
+                    estadoCompartir="Just played a round of CS2";
                 }
 
                 String textoCompartir= estadoCompartir + "\n\n" +
-                        "Aciertos esta partida: " +  respuestasCorAct + "\n"+
-                        "Mi récord: "+ recordfinal + "\n\n" +
-                        "¿A que no me superas?";
+                        "Score this game: " +  respuestasCorAct + "\n"+
+                        "My record: "+ recordfinal + "\n\n" +
+                        "Bet you can't beat me!";
 
                 Intent sendIntent = new Intent();
                 sendIntent.setAction(Intent.ACTION_SEND);
                 sendIntent.putExtra(Intent.EXTRA_TEXT, textoCompartir);
                 sendIntent.setType("text/plain");
-                Intent shareIntent = Intent.createChooser(sendIntent, "Compartir puntuación con: ");
+                Intent shareIntent = Intent.createChooser(sendIntent, "Share score with: ");
 
                 startActivity(shareIntent);
             });

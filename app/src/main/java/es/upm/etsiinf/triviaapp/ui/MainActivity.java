@@ -84,15 +84,15 @@ public class MainActivity extends AppCompatActivity {
 
         // prueba
         categories = new ArrayList<>();
-        categories.add(new Category(9, "Ciencia", 0, Color.parseColor("#4285F4"))); // Azul
-        categories.add(new Category(21, "Deportes", 0, Color.parseColor("#34A853"))); // Verde
-        categories.add(new Category(11, "Cine", 0, Color.parseColor("#A142F4"))); // Morado
-        categories.add(new Category(22, "Geografía", 0, Color.parseColor("#FBBC05"))); // Amarillo
-        categories.add(new Category(23, "Historia", 0, Color.parseColor("#F4511E")));    // Naranja
-        categories.add(new Category(12, "Música", 0, Color.parseColor("#E91E63")));      // Rosa
-        categories.add(new Category(15, "Videojuegos", 0, Color.parseColor("#00ACC1"))); // Cian
-        categories.add(new Category(27, "Animales", 0, Color.parseColor("#8BC34A")));
-        categories.add(new Category(Question.OWN_CATEGORY, "Mis preguntas", 0, Color.parseColor("#EA4335"))); // Rojo
+        categories.add(new Category(9, "Science", 0, Color.parseColor("#4285F4"))); // Azul
+        categories.add(new Category(21, "Sports", 0, Color.parseColor("#34A853"))); // Verde
+        categories.add(new Category(11, "Cinema", 0, Color.parseColor("#A142F4"))); // Morado
+        categories.add(new Category(22, "Geography", 0, Color.parseColor("#FBBC05"))); // Amarillo
+        categories.add(new Category(23, "History", 0, Color.parseColor("#F4511E")));    // Naranja
+        categories.add(new Category(12, "Music", 0, Color.parseColor("#E91E63")));      // Rosa
+        categories.add(new Category(15, "Videogames", 0, Color.parseColor("#00ACC1"))); // Cian
+        categories.add(new Category(27, "Animals", 0, Color.parseColor("#8BC34A")));
+        categories.add(new Category(Question.OWN_CATEGORY, "My questions", 0, Color.parseColor("#EA4335"))); // Rojo
 
         // conectamos el adaptador
         adapter = new CategoryAdapter(this, categories);
@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
                     Category category = categories.get(position);
 
                     if (sessionManager.getLives() <= 0) {
-                        Toast.makeText(this, "No te quedan vidas", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "You ran out of lives", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     play(category);
@@ -152,10 +152,10 @@ public class MainActivity extends AppCompatActivity {
     }
     private void updateLives(){
         int lives = sessionManager.getLives();
-        miLives.setText("Vidas: " + lives + "/" + SesionManager.MAX_LIVES);
+        miLives.setText("Lives: " + lives + "/" + SesionManager.MAX_LIVES);
 
         if(lives == SesionManager.MAX_LIVES) {
-            miTimer.setText("Vidas al máximo");
+            miTimer.setText("Max lives!");
         } else {
             long seconds = sessionManager.getRemainingTime() / 1000;
             long hours = seconds/3600;
@@ -242,7 +242,7 @@ public class MainActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) return;
                 progressBar.setVisibility(View.GONE);
                 if (finalQuestionsAvailable.isEmpty()) {
-                    Toast.makeText(this, "No hay preguntas disponibles en esta categoría", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "No questions left on this category", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 launchGameActivity(category, finalQuestionsAvailable);
@@ -353,7 +353,7 @@ public class MainActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_NOTIFICATIONS) {
             if (grantResults.length == 0 || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "No te avisaremos cuando recuperes las vidas", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "We won´t notify you when your lives are restored", Toast.LENGTH_SHORT).show();
             }
         }
     }

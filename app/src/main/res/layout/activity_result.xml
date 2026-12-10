@@ -30,7 +30,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:text="Fin de la partida"
+        android:text="Game over"
         android:textColor="#1E1B4B"
         android:textSize="26sp"
         android:textStyle="bold" />
@@ -51,7 +51,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Preguntas acertadas: 0"
+            android:text="Correct answer: 0"
             android:textColor="#1E1B4B"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -60,7 +60,7 @@
             android:id="@+id/tvRecord"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Récord actual: 0"
+            android:text="Actual streak: 0"
             android:textColor="#4338CA"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -73,7 +73,7 @@
         android:layout_marginBottom="10dp"
         android:backgroundTint="#FACC15"
         android:padding="12dp"
-        android:text="Compartir resultado"
+        android:text="Share result"
         android:textColor="#1E1B4B"
         android:textStyle="bold" />
 
@@ -83,7 +83,7 @@
         android:layout_height="wrap_content"
         android:backgroundTint="#312E81"
         android:padding="12dp"
-        android:text="Volver al menú"
+        android:text="Return to menu"
         android:textColor="@android:color/white" />
 
 </LinearLayout>

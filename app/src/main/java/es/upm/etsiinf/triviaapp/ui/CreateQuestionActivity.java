@@ -85,25 +85,25 @@ public class CreateQuestionActivity extends AppCompatActivity {
     private void cargarEnFormulario(Question q) {
         if (q == null) return;
         preguntaEditando = q;
-        tvTitulo.setText("Editar pregunta");
+        tvTitulo.setText("Edit question");
         pregunta.setText(q.getQuestion());
         respuestaCor.setText(q.getCorrectAnswer());
         respuestaIncor1.setText(q.getIncorrect(0));
         respuestaIncor2.setText(q.getIncorrect(1));
         respuestaIncor3.setText(q.getIncorrect(2));
-        btnGuardar.setText("Actualizar pregunta");
+        btnGuardar.setText("Update question");
         btnBorrar.setVisibility(View.VISIBLE);
     }
 
     private void limpiar() {
         preguntaEditando = null;
-        tvTitulo.setText("Crear pregunta");
+        tvTitulo.setText("Create question");
         pregunta.setText("");
         respuestaCor.setText("");
         respuestaIncor1.setText("");
         respuestaIncor2.setText("");
         respuestaIncor3.setText("");
-        btnGuardar.setText("Guardar pregunta");
+        btnGuardar.setText("Save question");
         btnBorrar.setVisibility(View.GONE);
     }
     private void GuardarPregunta(){
@@ -115,7 +115,7 @@ public class CreateQuestionActivity extends AppCompatActivity {
 
         if(textoPregunta.isEmpty() || textoRespuestaCor.isEmpty() || textoRespuestaIncor1.isEmpty()
                 || textoRespuestaIncor2.isEmpty() || textoRespuestaIncor3.isEmpty()){
-            Toast.makeText(this, "Rellena todos los huecos para guardar la pregunta",Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Fill in all fields to save the question",Toast.LENGTH_SHORT).show();
             return;
         }
         btnGuardar.setEnabled(false);
@@ -143,7 +143,7 @@ public class CreateQuestionActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     btnGuardar.setEnabled(true);
-                    Toast.makeText(this, ok ? "Guardado" : "Error o pregunta duplicada", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, ok ? "Saved" : "Error or duplicate question", Toast.LENGTH_SHORT).show();
                     if (ok) {
                         limpiar();
                         cargarMisPreguntas();
@@ -160,7 +160,7 @@ public class CreateQuestionActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if(borrada){
-                    Toast.makeText(this,"Pregunta borrada",Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this,"Question deleted",Toast.LENGTH_SHORT).show();
                     limpiar();
                     cargarMisPreguntas();
                 }

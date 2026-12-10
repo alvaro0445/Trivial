@@ -52,17 +52,17 @@ public class LoginActivity extends AppCompatActivity{
         String password = editPassword.getText().toString().trim();
 
         if(username.isEmpty() || password.isEmpty()){
-            Toast.makeText(this,"Rellene los campos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,"Fill all the fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
         //Si es la primera vez
         if (!sessionManager.hasRegistered()){
             sessionManager.setUser(username,password);
-            Toast.makeText(this,"Has creado tu usuario correctamente", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,"User created succesfully", Toast.LENGTH_SHORT).show();
         }else{
             if(!sessionManager.checkCredentials(username,password)){
-                Toast.makeText(this,"Usuario o contrsaeña incorrectos", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,"Incorrect username or password", Toast.LENGTH_SHORT).show();
                 return;
             }
         }
