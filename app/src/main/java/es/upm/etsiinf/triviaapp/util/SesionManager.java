@@ -21,6 +21,7 @@ public class SesionManager {
     private static final String KEY_NEXT_REFILL_TIME = "next_refill_time";
     private static final String KEY_LIVES = "lives";
     private static final String KEY_TOKEN = "opentdb_token";
+    private static final String KEY_CURRENT_STREAK = "current_streak";
 
     private final SharedPreferences preferences;
     private final SharedPreferences.Editor editor;
@@ -107,6 +108,22 @@ public class SesionManager {
         return Math.max(0L,nextRefill-System.currentTimeMillis());
     }     // devuelve el tiempo que queda para que se actualicen las vidas
 
+
+    public int getCurrentStreak() {
+        return preferences.getInt(KEY_CURRENT_STREAK, 0);
+    }
+
+    public int incrementStreak() {
+        int next = getCurrentStreak() + 1;
+        editor.putInt(KEY_CURRENT_STREAK, next);
+        editor.apply();
+        return next;
+    }
+
+    public void resetStreak() {
+        editor.putInt(KEY_CURRENT_STREAK, 0);
+        editor.apply();
+    }
     public void saveToken(String token){
         editor.putString(KEY_TOKEN,token);
         editor.apply();

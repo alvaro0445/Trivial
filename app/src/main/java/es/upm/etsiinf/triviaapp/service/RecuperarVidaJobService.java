@@ -74,7 +74,7 @@ public class RecuperarVidaJobService extends JobService {
         JobInfo.Builder builder = new JobInfo.Builder(JOB_ID, serviceComponent);
         builder.setMinimumLatency(espera);
         builder.setOverrideDeadline(espera + 60 * 1000); // como mucho 1 minuto
-        builder.setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
+        builder.setRequiredNetworkType(JobInfo.NETWORK_TYPE_NONE);
         JobScheduler jobScheduler = context.getSystemService(JobScheduler.class);
         jobScheduler.schedule(builder.build());
     }

@@ -30,7 +30,7 @@ public class GameActivity extends AppCompatActivity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private String categoryName;
     private int actualIndex = 0;
-    private int corrects = 0;
+    private int correct = 0;
     private int categoryId;
     private int totalInDb = 0;
     private int answeredInDb = 0;
@@ -69,7 +69,7 @@ public class GameActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             actualIndex = savedInstanceState.getInt("actualIndex", 0);
-            corrects = savedInstanceState.getInt("rights", 0);
+            correct = savedInstanceState.getInt("rights", 0);
         }
         showQuestion();
 
@@ -127,13 +127,16 @@ public class GameActivity extends AppCompatActivity {
             executor.execute(() -> repository.markQuestionAsAnswered(questionId));
         }
         if (selected.equals(correct)) {
-            corrects++;
+            this.correct = sessionManager.incrementStreak();
             Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show();
         } else {
             sessionManager.loseLife();
             Toast.makeText(this, "Incorrect! Was: " + correct, Toast.LENGTH_SHORT).show();
             if(sessionManager.getLives() <= 0){
-               goToResult();
+                int rachaFinal = sessionManager.getCurrentStreak();
+                sessionManager.resetStreak();
+                this.correct = rachaFinal;
+                goToResult();
                 return;
             }
         }
@@ -144,7 +147,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void newQuestions(){
         if (categoryId == Question.OWN_CATEGORY) {
-            Toast.makeText(this, "¡You completed all the questions! Score: " + corrects, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "¡You completed all the questions! Score: " + correct, Toast.LENGTH_LONG).show();
             goToResult();
             return;
         }
@@ -163,7 +166,7 @@ public class GameActivity extends AppCompatActivity {
                    runOnUiThread(() ->{
                        if (isFinishing() || isDestroyed()) return;
                        if (nextBatch.isEmpty()) {
-                           Toast.makeText(GameActivity.this, "No new questions downloaded. Score: " + corrects, Toast.LENGTH_LONG).show();
+                           Toast.makeText(GameActivity.this, "No new questions downloaded. Score: " + correct, Toast.LENGTH_LONG).show();
                            goToResult();
                        } else {
                            questionsDownloaded = nextBatch;
@@ -178,7 +181,7 @@ public class GameActivity extends AppCompatActivity {
             @Override
             public void onError(String mensajeError) {
                 if (isFinishing() || isDestroyed()) return;
-                Toast.makeText(GameActivity.this, "No internet to download more. Score: " + corrects, Toast.LENGTH_LONG).show();
+                Toast.makeText(GameActivity.this, "No internet to download more. Score: " + correct, Toast.LENGTH_LONG).show();
                 goToResult();
             }
         });
@@ -201,12 +204,12 @@ public class GameActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt("actualIndex", actualIndex);
-        outState.putInt("rights", corrects);
+        outState.putInt("correct", correct);
     }
 
     private void goToResult() {
         Intent intent = new Intent(GameActivity.this, ResultActivity.class);
-        intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS, corrects);
+        intent.putExtra(ResultActivity.RESPUESTAS_CORRECTAS, correct);
         startActivity(intent);
         finish();
     }
